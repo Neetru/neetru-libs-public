@@ -35,10 +35,10 @@ Quem reporta já traz um palpite embutido («a máquina travou», «o deploy que
 | Sintoma | Veredito | Vai para |
 |---|---|---|
 | `missing_api_key` ou `unauthorized` só em produção | o `--env-file` descartou `*SECRET*` ou o OIDC | `neetru-deploy` |
-| Login não faz nada (sem popup nem redirect) só em produção, sem erro no deploy | `.env.local` venceu `.env.production`: o bundle compilou com `NEXT_PUBLIC_NEETRU_ENV=dev` e o MockAuth ficou ativo (incidente do pdv-agiliza, 22/07/2026) | `neetru-sdk-troubleshooting` · `neetru-deploy`, armadilha 3 |
+| Login não faz nada (sem popup nem redirect) só em produção, sem erro no deploy | `.env.local` venceu `.env.production`: o bundle compilou com `NEXT_PUBLIC_NEETRU_ENV=dev` e o MockAuth ficou ativo | `neetru-sdk-troubleshooting` · `neetru-deploy`, armadilha 3 |
 | `--domain` dá 403 em VM | usou o caminho do Cloud Run numa VM | `neetru-deploy` |
 | migração `type already exists` | hash redundante (ME1), do motor do Core | `neetru-migrations` (DDL idempotente; não reescreva o schema) |
-| backup que não conclui | depende da versão do agente na VM | `neetru-release-gates` |
+| migração destrutiva para porque o backup não concluiu | o Core tira o backup ao confirmar e, sem backup confirmado, não aplica; em VM, o backup depende da versão do agente | `neetru-migrations` (backup antes da destrutiva) · `neetru-release-gates` |
 | `Unknown command`, ou a versão «subiu» e o comportamento é o velho | a versão do agente na VM ainda não tem a capacidade | `neetru-release-gates` |
 | `ECONNREFUSED` no `db.sql` | rede entre o Core e a VM; **não é o seu código** | reportar pelo chat da equipe, com o pacote abaixo |
 | VM ou banco `offline` de repente | do Core ou da infra, não do produto | reportar pelo chat da equipe; **não reuse nome de instância** |

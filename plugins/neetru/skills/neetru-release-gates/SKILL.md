@@ -15,6 +15,7 @@ Antes de usar ou diagnosticar uma capacidade de VM: **confira a versão do agent
 |---|---|
 | Migração de produção na VM | `Unknown command` no resultado do comando |
 | Logs de runtime (`neetru logs`) | logs vazios ou 410 |
+| Backup do banco antes da migração destrutiva | a confirmação não aplica e o comando diz que o backup não concluiu |
 
 ## Versão nova, comportamento velho
 Se a versão não muda depois de uma atualização, ou muda e o comportamento continua o antigo, não dispare atualização em loop. Junte a versão do campo, o resultado do comando e a hora com fuso, e leve ao Dev Core pelo chat da equipe.

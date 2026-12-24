@@ -73,7 +73,7 @@ Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru
 ## Gate de pre-push
 - Todo `git push` roda `scripts/pre-push-gate.mjs`: <etapas reais deste repo, ex.: typecheck → lint → test>. Plano: `node scripts/pre-push-gate.mjs --plan`.
 - Push direto para `main` é **bloqueado** (branch → PR → merge).
-- No PC, `git config neetru.ci remoto` (uma vez por clone) deixa só as etapas leves; o portão completo roda na máquina de CI, no commit que já está no GitHub, e o merge só sai com o portão verde no SHA da ponta do PR. Push intermediário: `NEETRU_PREPUSH_FAST=1`.
+- No PC, `git config neetru.ci remoto` (uma vez por clone) deixa só as etapas leves; o portão completo roda na máquina de CI (`neetru ci portao <repo> <sha>`, no commit que já está no GitHub), e o merge só sai com o portão verde no SHA da ponta do PR. Push intermediário: `NEETRU_PREPUSH_FAST=1`.
 - Pular o gate só em emergência, com o motivo no PR. Nunca `--no-verify`.
 - Gancho não dispara depois de clonar: `npm install` (o `prepare` liga `core.hooksPath=.githooks`). Detalhe: skill `neetru-pre-push`.
 

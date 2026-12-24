@@ -25,10 +25,10 @@ description: Use when an AI (Claude) is about to `git push` in ANY Neetru repo (
 
 Pular o gate inteiro ou uma etapa é exceção de emergência: as chaves estão no cabeçalho do `pre-push-gate.mjs`, e o motivo vai escrito no corpo do PR. `--no-verify`, nunca.
 
-**Duas camadas:** o pre-push é o gate **barato** de todo push. Antes de **mergear na main** roda o gate **completo** do repo (`NEETRU_PREPUSH_FULL=1`; o Core tem o próprio, descrito no `AGENTS.md` dele). Cite a evidência (saída verde) no PR.
+**Duas camadas:** o pre-push é o gate **barato** de todo push. Antes de **mergear na main** roda o gate **completo** do repo (`NEETRU_PREPUSH_FULL=1`, ou `neetru ci portao <repo> <sha>` na máquina de CI; o Core tem o próprio). Cite a evidência (saída verde) no PR.
 
 ## Estado por repo (confira no repo, não decore)
-- **Core** (`Neetru/neetru-core`): variante própria, escopada ao diff, com o mesmo contrato e as mesmas chaves. Leia o `AGENTS.md` do Core.
+- **Core** (`Neetru/neetru-core`): variante própria, escopada ao diff, com o mesmo contrato e as mesmas chaves.
 - **Demais repos** (CLI, SDK, agente, libs, produtos): `scripts/pre-push-gate.mjs` (o template desta skill). Se o repo ainda não tem → adote (abaixo).
 
 ## Etapa **docs** (repos de produto — template ≥ v3)
@@ -61,7 +61,7 @@ Build, `tsc` e testes podem rodar fora do PC, na máquina de CI, e o merge só s
 - **O que roda no modo leve:** SÓ as etapas da lista explícita `"neetru": { "prePushLeve": [...] }` do `package.json`. Sem a lista, vale `["licencas", "lockfile"]`, as etapas internas que não precisam de `node_modules` nem de build. A lista aceita `licencas`, `lockfile`, `docs` (só repo de produto) e o nome de um script do `package.json` (script que não existe barra o push). A decisão é **pela lista, não pelo nome**: o `NEETRU_PREPUSH_FAST=1` só pulava `test` e `test:*`, e o `typecheck` (no SDK, o `lint`, que é um `tsc --noEmit`) ainda rodava no PC.
 - **O que nunca entra:** `typecheck`, `lint`, `test`, `test:*`, `build`, `peso` e `provar`, seja qual for a lista. Se estiver escrito lá, a etapa é tirada, com aviso.
 - **UMA linha** diz que o modo está ligado: «modo CI remoto ligado (git config neetru.ci remoto): o portão completo roda na VM de CI; o merge exige o portão verde no SHA».
-- **O portão completo** roda na máquina de CI, no commit que já está no GitHub, com `NEETRU_PREPUSH_FULL=1`, que **vence a config**: o modo leve nunca vale no portão. Merge só com o portão verde no SHA exato da ponta.
+- **O portão completo** roda na máquina de CI com `neetru ci portao <repo> <sha>`, no commit que já está no GitHub, com `NEETRU_PREPUSH_FULL=1`, que **vence a config**: o modo leve nunca vale no portão. Merge só com o portão verde no SHA exato da ponta.
 
 ## ⚠️ Worktree novo em repo com husky: NENHUM hook roda até você gerar `.husky/_`
 O husky aponta `core.hooksPath` para `.husky/_` — pasta **gerada** (gitignored) pelo `npm install`. Um `git worktree add` (inclusive os worktrees de agentes em `.claude/worktrees/`) **não tem essa pasta** e ninguém roda `npm install` nele (node_modules costuma vir por junction) → git não acha hook nenhum → **pre-commit e pre-push somem em silêncio** e o push sobe sem gate.

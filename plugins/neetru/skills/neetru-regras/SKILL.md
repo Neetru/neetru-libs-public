@@ -5,7 +5,7 @@ description: Use when an AI (Claude) working on a Neetru PRODUCT repo is about t
 
 # neetru-regras — as REGRAS DURAS do dono, para quem está fora do Core
 
-> Estas decisões vivem em `memory/feedback_*.md` e no `CLAUDE.md` do Core, e **um Claude num repo de produto não os vê**. **Quem está dentro do Core** lê o `CLAUDE.md` e o `AGENTS.md` (fronteira público/interno, dark mode, gate de pre-push, comandos): esta skill não os repete para ele. Em conflito: **decisão do dono/`CLAUDE.md` > memória antiga**, e **código > doc**. Em dúvida, a resposta está nos docs (`neetru-docs`: síntese do capítulo, depois o doc pelos metadados).
+> Estas decisões vivem na memória e no `CLAUDE.md` do Core, e **um Claude num repo de produto não os vê**. **Quem está dentro do Core** lê o `CLAUDE.md` e o `AGENTS.md` (fronteira público/interno, dark mode, gate de pre-push, comandos): esta skill não os repete para ele. Em conflito: **decisão do dono/`CLAUDE.md` > memória antiga**, e **código > doc**. Em dúvida, a resposta está nos docs (`neetru-docs`: síntese do capítulo, depois o doc pelos metadados).
 
 ## Arquitetura e dados
 - **O SDK (`@neetru/sdk`) é o conduíte de TODOS os dados de TODOS os produtos.** Nenhum produto o contorna: falar TCP direto no próprio Postgres é exceção a corrigir, não design. Filtro de toda decisão: *«isso flui pelo SDK?»* (regra do dono, 15/06/2026).
@@ -19,7 +19,8 @@ description: Use when an AI (Claude) working on a Neetru PRODUCT repo is about t
 - **Segurança e confiabilidade acima de velocidade.** `--dry-run` em destrutivo, mudança incremental e revisável, type-check e build antes de produção. Entre dois caminhos, o mais confiável.
 - **Todo repo Neetru tem o gate de pre-push**, e push direto para `main` é bloqueado. Pular o gate só em emergência, com o motivo escrito no PR; `--no-verify`, nunca. Repo sem gate: adote. Etapas, modo CI remoto e diagnóstico: `neetru-pre-push`.
 - **Licenças (dono, 29/10/2026):** nada AGPL em lugar nenhum; SSPL (MongoDB) só como banco interno, nunca oferecido a terceiros como serviço; GPL nunca no que é distribuído (e, no distribuído, nem LGPL). A etapa `licencas` do pre-push barra AGPL, SSPL e GPL no que roda. Exceção só com motivo escrito no `package.json`.
-- **VMs são multipropósito e densas** (vários bancos e produtos juntos). Nunca nomeie VM pelo slug de um produto, e VM nova é custo: só com o dono.
+- **Codex review por prudência**, sempre que possível, antes de commit ou deploy (uma camada além do gate completo).
+- **VMs são multipropósito e densas** (vários bancos e produtos juntos). Nunca nomeie VM pelo slug de um produto, e VM nova é custo: só com o dono. O agente fica sempre na última versão.
 
 ## Marca e superfícies
 - **Português plain na UI humana.** Jargão estrangeiro sai da tela: `tenant`, `workspace`, `provisioning`, `entitlement`, `tier`, `provider`, `deployment`, `customer`, `staff` (e `billing` e `dunning` na tela do cliente). A biblioteca `neetru-glossario` guarda os termos e o Core tem o `lint:jargao`. Código, schema e API mantêm os nomes técnicos por contrato.

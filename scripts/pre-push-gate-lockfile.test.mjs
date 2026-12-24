@@ -2,10 +2,10 @@
  * Etapa «lockfile no npm 10» do gate de pré-push (template da skill `neetru-pre-push`, que
  * este repo dogfooda em `scripts/pre-push-gate.mjs`).
  *
- * Padrão da casa (dono, 11/11/2026): produção é Node 22 LTS + npm 10, e o lockfile tem de
+ * Padrão da casa: produção é Node 22 LTS + npm 10, e o lockfile tem de
  * passar no `npm ci` do npm 10. O lock gerado no PC de dev (Node 24, npm 11) omitia as
  * entradas de topo `node_modules/@emnapi/*` e o `npm ci` do npm 10 reprovava com
- * «Missing: @emnapi/core@x from lock file» — só no build do deploy/CI (bug_0ba83586).
+ * «Missing: @emnapi/core@x from lock file» — só no build do deploy/CI.
  * A etapa roda o `npm ci --dry-run` do npm 10 no pre-push, sempre (também no FAST).
  *
  * Mesmos testes da PR #80 do SDK (`src/__tests__/pre-push-gate-lockfile.test.ts`), portados

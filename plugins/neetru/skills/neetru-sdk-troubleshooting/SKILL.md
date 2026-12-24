@@ -10,7 +10,7 @@ description: Use quando um Claude de produto SaaS relata ERRO ou comportamento i
 ## Tabela sintoma → causa → correção
 | Sintoma | Causa | Correção |
 |---|---|---|
-| `client.usage.track is not a function` / `usage.getQuota` | **Removidos no SDK 3.0** (eram vaporware; o Core nunca aceitou) | `usage.report(metric, qty)` + `usage.check(metric)` |
+| `client.usage.track is not a function` / `usage.getQuota` | **Removidos no SDK 3.0** (nunca foram implementados; o Core nunca aceitou) | `usage.report(metric, qty)` + `usage.check(metric)` |
 | `initNeetru is not exported` / `NeetruConfig` ausente | Removidos no 3.0 | `createNeetruClient(...)` + tipo `NeetruClientConfig` |
 | `Module not found: @neetru/sdk/next`, `/server`, `/middleware` | **Subpaths fantasma** (nunca existiram) | Use os que existem; a lista de verdade é o campo `exports` do `package.json` do SDK. Hoje: `auth`, `catalog`, `entitlements`, `telemetry`, `usage`, `support`, `mocks`, `db`, `db/react`, `build-guard`, `errors`, `checkout`, `firestore-compat`, `react`, `react/ui`, `webhooks`, `notifications`, `ai`, `mobile`, `validators` |
 | `missing_api_key` / `unauthorized` **só em produção** | O deploy em VM descartou a chave `*SECRET*`/`*KEY*` (em dev passa, por causa dos mocks) | `neetru-deploy`, «injeção pelo servidor». Não é defeito do SDK |

@@ -65,7 +65,7 @@ test('o template é o arquivo que a skill neetru-pre-push manda copiar', () => {
   );
 });
 
-// ─── P73-gates: a guarda "sou o main?" sem realpath ──────────────────────────
+// ─── a guarda "sou o main?" sem realpath ─────────────────────────────────────
 //
 // Porta aberta sistêmica: a guarda antiga comparava só com `path.resolve`, sem
 // `realpath`. Chamado por um caminho que passa por uma junction/symlink
@@ -105,7 +105,7 @@ test('ehExecucaoDireta', async (t) => {
   });
 });
 
-// ─── P73-gates (rodada final 2): o passo "Adotar" trava em LF o gate copiado ─
+// ─── o passo "Adotar" trava em LF o gate copiado ──────────────────────────────
 //
 // O template começa com shebang e diz "Fim de linha LF obrigatório (trave no
 // .gitattributes)". Mas o passo "Adotar num repo que não tem" da SKILL.md só
@@ -210,7 +210,7 @@ test('docs: o gate usa posicaoDaEtapaDocs (amarração; nada de regex solto)', (
   }
 });
 
-// ─── etapa licencas (wi_ace1aaaa, 31/10/2026) ───────────────────────────────
+// ─── etapa licencas ──────────────────────────────────────────────────────────
 test('licencas: classe de cada expressão', () => {
   const casos = {
     MIT: 'permissiva',

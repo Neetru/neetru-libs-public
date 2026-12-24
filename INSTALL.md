@@ -24,6 +24,12 @@ Roda de novo pra atualizar. É o caminho que as skills `neetru-onboarding` e
 `neetru-produto-md` mandam seguir. (O comando é `neetru archive skills install` —
 `neetru skills install` não existe.)
 
+> **Vindo da 1.7.1:** a 1.7.2 tirou da loja quatro skills de uso interno
+> (`neetru-agencia`, `neetru-chat`, `neetru-entrega-honesta` e `neetru-identidade`).
+> A atualização não apaga o que já estava em `~/.claude/skills/`: no Linux e no
+> Mac sobra um link quebrado; no Windows, a cópia antiga. Apague essas quatro
+> pastas à mão.
+
 ---
 
 ## Opção B — Marketplace do Claude Code

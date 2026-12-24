@@ -36,7 +36,7 @@ mentira. Use a versão mais recente e confirme em runtime:
 ```bash
 npm view @neetru/cli version
 npm view @neetru/sdk version
-npm view @neetru/sql-guard version
+npm view @neetru/sql-guard version   # versão mínima: 0.1.9
 ```
 
 ## Instalação
