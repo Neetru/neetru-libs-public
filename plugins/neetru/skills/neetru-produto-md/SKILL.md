@@ -26,7 +26,7 @@ O produto-Claude precisa saber em qual faixa está antes de agir.
 2. **Preencha o template**, trocando os `<...>`. Se o produto usa `CLAUDE.md`, escreva nele; se usa `AGENTS.md`, espelhe o **mesmo conteúdo** (os dois não divergem).
 3. **Update idempotente:** se o arquivo já existe, **preserve** as seções do produto (domínio, comandos próprios, notas do time) e **só refresque** as de contrato Neetru (raias, regras duras, roteador de skills). Não sobrescreva o que não é seu.
 4. **Sem segredo e sem invenção:** nada de token, `.env` ou valor de secret no arquivo; não crave detalhe interno não documentado (regra de nome de VM, campos internos). Cite o **comportamento**.
-5. Commit **no repo do produto**. **Não** empurre para a loja de skills nem para o `neetru-libs`.
+5. Commit **no repo do produto**. **Não** empurre para a loja de skills nem para o repositório-fonte dela.
 
 ## Template (preencher os `<...>`)
 ```markdown
@@ -42,7 +42,7 @@ O produto-Claude precisa saber em qual faixa está antes de agir.
 
 ## Stack e runtime
 <Next.js 15 | API Node> · usa `@neetru/sdk@<major>` por `createNeetruClient` + namespaces · opera pela `@neetru/cli`.
-Deploy: <workspace | vm>. Ambientes: veja `neetru environments status <slug>` (o staging está desativado desde 11/11/2026).
+Deploy: <workspace | vm>. Ambientes: veja `neetru environments status <slug>` (confira lá se o staging está ativo).
 Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru dev` (reaplica o schema a cada save) + `neetru smoke` antes do deploy. Core e agente **não** rodam local: o que depende do agente só se prova na VM. Dados fluem **só pelo SDK**.
 
 ## RAIAS: o que EU faço e o que é gated
@@ -99,6 +99,6 @@ Gate de pre-push verde (portão completo antes do merge; sem skip não declarado
 ```
 
 ## Disciplina
-- **Não publicar.** Esta skill e o `.md` que ela gera ficam **no repo do produto**; nada vai para a loja nem para o `neetru-libs`.
+- **Não publicar.** Esta skill e o `.md` que ela gera ficam **no repo do produto**; nada vai para a loja nem para o repositório-fonte dela.
 - **Refresh honesto:** ao reeditar, confira o que o código e o `neetru-docs` dizem hoje. Se uma regra do template conflita com decisão nova do dono, a **decisão nova vence**: avise o Suporte no chat da equipe.
 - **Versões:** cabeçalho «last verified» e faixas, não números fixos: número fixo envelhece e vira mentira.

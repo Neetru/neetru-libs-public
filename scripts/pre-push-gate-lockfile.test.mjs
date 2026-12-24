@@ -8,7 +8,7 @@
  * «Missing: @emnapi/core@x from lock file» — só no build do deploy/CI.
  * A etapa roda o `npm ci --dry-run` do npm 10 no pre-push, sempre (também no FAST).
  *
- * Mesmos testes da PR #80 do SDK (`src/__tests__/pre-push-gate-lockfile.test.ts`), portados
+ * Os mesmos testes da etapa no SDK, portados
  * para o `node --test` deste repo. Tudo roda SEM rede e sem o npm 10: as funções puras são
  * testadas direto, e o fio (flags → plano → execução → falha com sintoma e conserto) com um
  * `npx` falso no PATH.

@@ -16,7 +16,7 @@ description: Use when an AI (Claude) building a Neetru product (pdv-agiliza, ges
 6. Smoke: `/api/health` 200 + `neetru status` + `neetru logs -f --json`.
 
 ## 🔴 Armadilha #1 — `--env-file` DERRUBA segredos (fail-closed)
-Em `--target vm`, o Core **rejeita/derruba** chaves cujo nome casa `*SECRET*` / `*KEY*` / `*TOKEN*` / `*PASSWORD*` / `DATABASE_URL` (fail-closed — comportamento confirmado em campo pelo pdv). Logo **`NEETRU_OIDC_CLIENT_SECRET`/`NEETRU_API_KEY` NÃO sobrevivem ao `--env-file`** → o app sobe sem credencial → `missing_api_key`/`unauthorized` SÓ em prod (passa em dev por causa dos mocks).
+Em `--target vm`, o Core **rejeita/derruba** chaves cujo nome casa `*SECRET*` / `*KEY*` / `*TOKEN*` / `*PASSWORD*` / `DATABASE_URL` (fail-closed). Logo **`NEETRU_OIDC_CLIENT_SECRET`/`NEETRU_API_KEY` NÃO sobrevivem ao `--env-file`** → o app sobe sem credencial → `missing_api_key`/`unauthorized` SÓ em prod (passa em dev por causa dos mocks).
 - Segredo de plataforma é **injetado pelo servidor em runtime**: o produto nunca vê o valor.
 - **`neetru secret set` NÃO existe** (documentado num doc, mas não implementado — não use).
 - `--env-file` é pra **config não-secreta**. Segredo = Core injeta. Nunca cole segredo em `.env` de deploy nem no chat.

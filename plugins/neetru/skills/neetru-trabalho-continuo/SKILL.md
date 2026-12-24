@@ -1,14 +1,14 @@
 ---
 name: neetru-trabalho-continuo
-description: Use SEMPRE — não é opcional. Governa como qualquer AI (Claude) trabalhando num produto Neetru ou no Core opera entre o início e o fim de uma sessão/tarefa: ser PROATIVO por padrão (ao terminar algo, já checar o que mais falta, sem esperar o humano perguntar), sobreviver a interrupções ("incêndio"/incidente) sem esquecer o que estava fazendo, e reportar em UM relatório consolidado no final — nunca em pingos fragmentados de "fiz X, e agora?". Owner (2026-09-07): política dura, sem exceção.
+description: Use SEMPRE — não é opcional. Governa como qualquer AI (Claude) trabalhando num produto Neetru ou no Core opera entre o início e o fim de uma sessão/tarefa: ser PROATIVO por padrão (ao terminar algo, já checar o que mais falta, sem esperar o humano perguntar), sobreviver a interrupções ("incêndio"/incidente) sem esquecer o que estava fazendo, e reportar em UM relatório consolidado no final — nunca em pingos fragmentados de "fiz X, e agora?". Política dura do dono, sem exceção.
 ---
 
 # neetru-trabalho-continuo — proativo, não reativo. Contínuo, não picado.
 
-> Regra dura do owner (2026-09-07), nasceu de frustração real: agente para no meio,
-> espera o humano perguntar "o que falta", ou esquece a tarefa original quando um
-> incêndio aparece. **Isso acaba aqui.** Vale pra qualquer AI rodando em qualquer
-> repo Neetru (Core, PDV Agiliza, gestovendas, o que vier depois).
+> Regra dura do dono. O erro que ela evita: agente para no meio, espera o humano
+> perguntar "o que falta", ou esquece a tarefa original quando um incêndio aparece.
+> Vale pra qualquer AI rodando em qualquer repo Neetru (Core, PDV Agiliza,
+> GestoVendas, o que vier depois).
 
 ## O padrão errado (proibido)
 

@@ -11,8 +11,8 @@
  * Elas derivaram: o template foi em frente até 477 linhas enquanto `scripts/`
  * ficou parado em 217, duas versões atrás. Quem copiasse de `scripts/` — o
  * caminho mais óbvio, porque é o que está "rodando" — levava um gate velho sem
- * a perna de monorepo multi-stack. O repo fonte (`Neetru/neetru-libs`) tem essa
- * trava desde sempre; a loja não tinha, e foi por isso que derivou.
+ * a perna de monorepo multi-stack. O repositório-fonte das skills tem essa trava;
+ * a loja não tinha, e foi por isso que derivou.
  *
  * Roda com o runner embutido do Node (`node --test`) — o template é "sem
  * dependências" por contrato, e o teste dele segue a mesma regra.
@@ -113,9 +113,8 @@ test('ehExecucaoDireta', async (t) => {
 // (core.autocrlf=true) ao pé da letra recebia `scripts/pre-push-gate.mjs` em
 // CRLF no checkout, e todo teste em vitest que importasse o gate morria em
 // "SyntaxError: Invalid or unexpected token" (o vite não reconhece
-// "#!...\r\n" como shebang — medido em Neetru/neetru-sdk#47). Mesma trava do
-// repo fonte (Neetru/neetru-libs, scripts/pre-push-gate.test.mjs): a loja é
-// quem entrega a skill, então confere ela mesma o que entrega.
+// "#!...\r\n" como shebang). Mesma trava do repositório-fonte: a loja é quem
+// entrega a skill, então confere ela mesma o que entrega.
 
 /** Linhas que o passo "Adotar" da SKILL.md manda acrescentar ao .gitattributes. */
 function linhasGitattributesDoAdotar(skill) {
@@ -346,9 +345,9 @@ test('docs: as duas cópias do gate são idênticas', () => {
   assert.equal(a, b);
 });
 
-// ─── etapa que não chegou ao fim (02/11/2026) ────────────────────────────────
+// ─── etapa que não chegou ao fim ────────────────────────────────
 // Morta por sinal ou sem conseguir iniciar (0xC0000142) não é reprovação: o push segue
-// barrado, mas a linha não pode mandar a equipe caçar defeito em código certo (30/10).
+// barrado, mas a linha não pode mandar a equipe caçar defeito em código certo.
 test('classificarSaida: sinal e códigos de ambiente do Windows são NÃO CONCLUÍDO; o resto é reprovação', async () => {
   const { classificarSaida } = await import('../plugins/neetru/skills/neetru-pre-push/pre-push-gate.mjs');
   assert.deepEqual(classificarSaida(0, null), { tipo: 'aprovado' });

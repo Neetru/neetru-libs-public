@@ -1,6 +1,6 @@
 ---
 name: neetru-onboarding
-description: Use when an AI (Claude) is STARTING work on a Neetru product (pdv-agiliza, gestovendas, …) or on the Core and needs the first-day runbook — what to do first, in order — before writing code: bootstrap/login/doctor, find answers in the docs (chapter summary first, then the doc by its metadata — via `neetru-docs`) and join the team chat (`neetru chat`), the Core↔product mental model, the responsibility boundary (what you fix yourself vs what is owner-gated vs staff-assisted), and the first-day pitfall catalog drawn from real incidents so you do not repeat them.
+description: Use when an AI (Claude) is STARTING work on a Neetru product (pdv-agiliza, gestovendas, …) or on the Core and needs the first-day runbook — what to do first, in order — before writing code: bootstrap/login/doctor, find answers in the docs (chapter summary first, then the doc by its metadata — via `neetru-docs`) and join the team chat (`neetru chat`), the Core↔product mental model, the responsibility boundary (what you fix yourself vs what is owner-gated vs staff-assisted), and the first-day pitfall catalog so you do not repeat them.
 ---
 
 # neetru-onboarding — primeiro dia num produto Neetru
@@ -25,7 +25,7 @@ Não escreva código antes do `doctor` verde. O `docs init` é idempotente (nunc
 - **Ache a resposta nos docs, nesta ordem** (`neetru-docs`): o `SINTESE.md` do capítulo, depois o doc certo pelos metadados (`grep` por `etiquetas:` com `tema:…`, `produto:…` ou `superficie:…`), depois o código. Doc vence memória; código vence doc.
 - **Leia os docs DO PRODUTO:** comece por `docs/index.md` do repo. Antes de abrir PR, `neetru docs check --changed`.
 - **Entre no chat da equipe** (`neetru chat --help`): é o canal com o Suporte e o Dev Core; responda quando for mencionado.
-- **Comando que você não conhece:** `neetru <comando> --help` traz descrição, opções e exemplos; todos os comandos estão em `docs/COMANDOS.md` do repo `neetru-cli`.
+- **Comando que você não conhece:** `neetru <comando> --help` traz descrição, opções e exemplos; `neetru --help` lista todos os comandos.
 
 ## 3. Modelo mental Core↔produto (6 linhas)
 - **Core** = infra interna (OIDC `auth.neetru.com`, cobrança em BRL, catálogo, audit, entitlements), **nunca tocada direto**.
@@ -49,7 +49,7 @@ Nenhuma das três respondeu: é ticket, com a medição das três anexada (§6).
 - **Com ajuda do staff:** o que não tem comando na CLI.
 - **Escopo de bug:** `neetru bug` só Core, SDK, CLI e libs (`neetru-regras`).
 
-## 5. Armadilhas de primeiro dia (vieram de incidentes reais)
+## 5. Armadilhas de primeiro dia
 - Variável com cara de segredo **descartada no deploy em VM** (`--env-file`): o OIDC/SDK secret não sobe → `neetru-deploy`.
 - `--domain` inline (VM) vs `hosting create-mapping` (Cloud Run) → `neetru-deploy`.
 - Migração redundante `type already exists` (ME1): **não reescreva o schema** → `neetru-migrations`.

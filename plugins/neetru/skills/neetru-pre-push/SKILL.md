@@ -28,7 +28,7 @@ Pular o gate inteiro ou uma etapa é exceção de emergência: as chaves estão 
 **Duas camadas:** o pre-push é o gate **barato** de todo push. Antes de **mergear na main** roda o gate **completo** do repo (`NEETRU_PREPUSH_FULL=1`, ou `neetru ci portao <repo> <sha>` na máquina de CI; o Core tem o próprio). Cite a evidência (saída verde) no PR.
 
 ## Estado por repo (confira no repo, não decore)
-- **Core** (`Neetru/neetru-core`): variante própria, escopada ao diff, com o mesmo contrato e as mesmas chaves.
+- **Core**: variante própria, escopada ao diff, com o mesmo contrato e as mesmas chaves.
 - **Demais repos** (CLI, SDK, agente, libs, produtos): `scripts/pre-push-gate.mjs` (o template desta skill). Se o repo ainda não tem → adote (abaixo).
 
 ## Etapa **docs** (repos de produto — template ≥ v3)

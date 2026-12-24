@@ -641,8 +641,8 @@ export function avisoDeEtapaPesadaTirada(nome) {
  * `--literal-pathspecs` em todo `restore`/`rm`: depois do `--` o git lê o
  * caminho como PADRÃO, não como nome. `app/[id]/page.tsx` (rota do Next.js)
  * casa com `app/i/` e `app/d/`: sem o flag, o `restore` joga fora a edição não
- * salva desses irmãos e o `rm` APAGA do disco os que estão intactos (testado em
- * 2026-10-13, git 2.53). É a mesma classe de dano do `git restore .`.
+ * salva desses irmãos e o `rm` APAGA do disco os que estão intactos (testado no
+ * git 2.53). É a mesma classe de dano do `git restore .`.
  *
  * `restaurarTodos` roda IGUAL no Git Bash e no PowerShell: o alias `!` é
  * executado pelo sh do próprio git, então o pipe acontece lá dentro. Passar a
@@ -785,14 +785,14 @@ export function lembreteApagados(n = 0, { falhou = false } = {}) {
     : `${base} (ver aviso acima; o push não foi barrado)`;
 }
 
-// ─── etapa que não chegou ao fim (02/11/2026) ────────────────────────────────
+// ─── etapa que não chegou ao fim ────────────────────────────────────────────
 
 /**
  * Códigos de saída do Windows que dizem "o processo não conseguiu rodar" — ambiente, não
- * reprovação. Mesmo critério do pre-deploy-check e do pre-push do Core: em 30/10/2026 uma
- * etapa saiu em 0,0 s com 0xC0000142, o portão escreveu que tinha falhado e a equipe foi caçar
- * defeito em código certo. Só entram códigos que são ambiente com certeza; violação de acesso
- * (0xC0000005) e estouro de pilha (0xC00000FD) ficam de fora, podem ser do código medido.
+ * reprovação. Sem essa distinção, uma etapa que sai em 0,0 s com 0xC0000142 aparece como
+ * falha, e o defeito é procurado em código certo. Só entram códigos que são ambiente com
+ * certeza; violação de acesso (0xC0000005) e estouro de pilha (0xC00000FD) ficam de fora,
+ * podem ser do código medido.
  */
 export const SAIDAS_DE_AMBIENTE_NO_WINDOWS = new Map([
   [0xc0000142, 'o processo não conseguiu iniciar (0xC0000142: console órfão ou recursos do Windows esgotados)'],

@@ -5,7 +5,7 @@ description: Use when a VM feature a Neetru product needs depends on the agent v
 
 # neetru-release-gates — "mesclado ≠ instalado na VM"
 
-> O agente Linux (`Neetru/neetru-agent-service-vm`) roda em cada VM e executa o que o Core pede. Uma capacidade só funciona se a versão do agente **instalada na VM** já a tiver. Código mesclado não é versão instalada.
+> O agente Linux roda em cada VM e executa o que o Core pede. Uma capacidade só funciona se a versão do agente **instalada na VM** já a tiver. Código mesclado não é versão instalada.
 
 ## Regra mestra
 Antes de usar ou diagnosticar uma capacidade de VM: **confira a versão do agente no campo** (`neetru servers list` → `agentVersion`) e pergunte no chat da equipe em que versão a capacidade entrou. O Core ter o comando **não** garante que a VM tenha o lado dela.
