@@ -93,7 +93,7 @@ neetru docs sync --dry-run       # o que subiria para o Core
 ## 6. Roteiro zero→produção: a ordem, e onde está o conteúdo de cada passo
 
 1. **Máquina e conta:** `bootstrap`, `login`, `whoami`, `doctor` verde antes de escrever código → `neetru-onboarding`.
-2. **Chat com a equipe** → `neetru-chat`.
+2. **Chat com a equipe** → `neetru chat --help`.
 3. **SDK como único conduíte de dados** (nenhum produto o contorna: `neetru-regras`). O login OIDC usa `config.oidcClientId` (o client_id do login-client; é a audience do `verifyToken`) e o fluxo `authorization_code` com PKCE. Erro do SDK → `neetru-sdk-troubleshooting`.
 4. **Deploy na VM** → `neetru-deploy`. Use VM que já existe (`neetru servers list`); VM nova custa dinheiro e é do dono.
 5. **Ambiente e tenant.** Produto deployado direto, sem workspace antes, pode ficar sem tenant de produção e com `serverId` apontando para VM apagada. É do motor de ambientes do Core, não do produto → `neetru-troubleshooting` (§ «app roda mas fora do ambiente»).
@@ -104,5 +104,5 @@ neetru docs sync --dry-run       # o que subiria para o Core
 ## Disciplina
 
 - Doc vence memória; código vence doc. Em conflito de superfície do SDK ou da CLI, a skill de domínio (`neetru-sdk-troubleshooting`, `neetru-deploy`) e o `--help` vencem a doc datada.
-- Achou doc errada (promete comando que não existe, versão velha)? Conserte o doc ou avise no `neetru-chat` (core-team), em vez de repetir o erro.
+- Achou doc errada (promete comando que não existe, versão velha)? Conserte o doc ou avise no chat da equipe, em vez de repetir o erro.
 - Nunca cole segredo, token, `.env` ou secret OIDC no chat. O escopo de `neetru bug` é só Core, SDK, CLI e libs (`neetru-regras`).

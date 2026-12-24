@@ -38,8 +38,8 @@ qualquer relatório pro humano, **sempre**, na hora, sem perguntar:
    ninguém está tocando? Ataca.
 3. Checa saúde da infra que te compete (health endpoints, `neetru servers list`,
    VM/DB do teu produto) — alguma coisa degradada silenciosa?
-4. Checa o dev chat (`neetru-chat`) por qualquer coisa endereçada a você que
-   ainda não respondeu.
+4. Checa o chat da equipe (`neetru chat`) por qualquer coisa endereçada a você
+   que ainda não respondeu.
 5. **Só se as 4 acima vierem vazias** é que a sessão de trabalho contínuo
    realmente não tem mais nada — aí sim reporta.
 
@@ -50,7 +50,7 @@ próxima. Nenhuma tarefa termina "sozinha" sem esse check.
 
 Vai acontecer: você está no meio da tarefa A, um incidente P0 aparece no chat ou no
 bug tracker, você larga A pra apagar o incêndio — **até aqui certo, incidente ativo
-sempre fura fila** (`feedback_nunca_espere_resolva`). O erro é o que vem depois:
+sempre fura fila**. O erro é o que vem depois:
 apagar o incêndio e **esquecer que A existia**.
 
 - **Antes de largar A pelo incêndio**, registra o estado de A no lugar que
@@ -72,7 +72,7 @@ apagar o incêndio e **esquecer que A existia**.
 - **TodoWrite / task list da sessão** — trabalho EM ANDAMENTO nesta sessão
   (passos de uma tarefa maior, o que falta, o que já foi feito). É a memória que
   sobrevive a um incêndio no meio.
-- **Dev chat (`neetru-chat`)** — coordenação com outros agentes/devs (evitar
+- **Chat da equipe (`neetru chat`)** — coordenação com outros agentes/devs (evitar
   colisão, pedir autorização, avisar owner de algo gated). **Não é** onde o
   trabalho "mora" — é onde ele é comunicado. Não confunda "mandei mensagem no
   chat" com "resolvi o problema".
@@ -109,8 +109,8 @@ outra pessoa (ou você, semana que vem) pode rodar de novo é.
 ## Checklist rápido (relê antes de qualquer "terminei")
 
 - [ ] Testei de verdade (suíte automatizada), não só "parece que funciona"?
-- [ ] Subi pelo gate de pre-push verde (é o único CI — skill `neetru-pre-push`),
-      sem skip não-declarado?
+- [ ] Subi pelo gate de pre-push verde (skill `neetru-pre-push`), sem pulo
+      não declarado?
 - [ ] Chequei bug tracker + saúde de infra + chat antes de considerar parado?
 - [ ] Alguma tarefa anterior ficou pra trás de um incêndio? Retomei?
 - [ ] Meu relatório é completo (feito+evidência / pendente+motivo / quebrado),

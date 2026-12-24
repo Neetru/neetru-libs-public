@@ -10,14 +10,14 @@ description: Use when an AI (Claude) building a Neetru product (pdv-agiliza, ges
 ## Caminho ordenado VM → prod
 1. `neetru build [--stack node|docker|php-apache|static]` → gera o artefato.
 2. **Usar VM EXISTENTE** — `neetru servers list` (VMs são multipropósito/densas). **NUNCA** provisionar VM nova em silêncio: VM nova = **custo, owner-gated** (`neetru-regras`).
-3. **Step-up MFA (CLI ≥ 2.28.10):** deploy em prod exige TOTP de um **staff com 2FA** — `neetru auth mfa-session` (abre sessão de 1h) **ou** `--mfa-token <código>` no comando. Em `--json`/`--non-interactive`/sem TTY **sem** MFA o comando **para** (fail-closed; `error: "mfa_required"`, exit 2). IA de produto não tem TOTP → deploy de prod é um passo **humano/owner** (cobre via `neetru-chat`); o que a IA faz sozinha é staging/workspace.
+3. **MFA:** deploy em produção pede `--mfa-token <código>` ou uma sessão aberta com `neetru auth mfa-session`; sem ele o comando **para** (`mfa_required`). Deploy de produção é passo do **dono** (cobre pelo chat da equipe); o que a IA faz sozinha fica fora de produção.
 4. `neetru deploy --target vm --server <id> --domain <host> --port <interna> [--env-file .env] [--artifact-url … --artifact-sha256 …] --env prod --mfa-token <código>` — **confira as flags exatas com `neetru deploy --help`** (o `cli-reference` pode divergir do CLI instalado; ex: `--env` é usado em campo mas não consta na referência lida).
 5. Agente sobe o vhost → injeta o secret server-side → app no ar.
 6. Smoke: `/api/health` 200 + `neetru status` + `neetru logs -f --json`.
 
 ## 🔴 Armadilha #1 — `--env-file` DERRUBA segredos (fail-closed)
 Em `--target vm`, o Core **rejeita/derruba** chaves cujo nome casa `*SECRET*` / `*KEY*` / `*TOKEN*` / `*PASSWORD*` / `DATABASE_URL` (fail-closed — comportamento confirmado em campo pelo pdv). Logo **`NEETRU_OIDC_CLIENT_SECRET`/`NEETRU_API_KEY` NÃO sobrevivem ao `--env-file`** → o app sobe sem credencial → `missing_api_key`/`unauthorized` SÓ em prod (passa em dev por causa dos mocks).
-- Segredo de plataforma é **injetado server-side em runtime** pelo agente, que grava o `EnvironmentFile` com `chmod 600` (`/etc/neetru/<slug>.env`) — ref `bug_5b6bb0d7` / `BLUEPRINT_SDK_CRED_INJECTION` + `src/app/api/internal/agent/sdk-credentials/issue/route.ts`.
+- Segredo de plataforma é **injetado pelo servidor em runtime**: o produto nunca vê o valor.
 - **`neetru secret set` NÃO existe** (documentado num doc, mas não implementado — não use).
 - `--env-file` é pra **config não-secreta**. Segredo = Core injeta. Nunca cole segredo em `.env` de deploy nem no chat.
 
@@ -39,16 +39,16 @@ O Next.js carrega `.env.local` (disco do dev) ANTES de `.env.production` e não 
 `1` validação (cheque flags) · `2` 401 (token: `neetru login`) · `3` 403 (permissão/escopo) · `4` 5xx/rede (Core/artefato — pode ser transitório, ver artefato abaixo) · `5` 501 (target/stack não suportado).
 
 ## Artefato 500 / ~300 MiB
-Download de artefato falhando com 500 era `bug_db02a2ce` (proxy do Core estourava em artefato grande). Fix `8f144bba` **LIVE** em Core ≥ `00233-xus` + CLI ≥ `2.12.20`. Se persistir, confirme versões e reporte (`neetru-troubleshooting`).
+Download de artefato grande falhando com 500 já foi corrigido (CLI ≥ `2.12.20`). Se persistir, confirme a versão da CLI e reporte (`neetru-troubleshooting`).
 
 ## Gating por release do agente — "merged ≠ live"
-Uma capacidade de VM (backup, logs, db apply) só funciona se o **binário do agente NO CAMPO** tiver o handler. `merged no main` ≠ `live na frota`. Confira a versão da frota vs `gs://neetru-agent-releases/vX/`. Cuidado com **self-update cosmético** (a versão reportada mente — `bug_b4d009f6`): confira o **hash do binário rodando vs o `.sha256` do release no GCS**, não só o número. Backup só fecha com agente ≥ release que traz o fix (ver `neetru-release-gates`).
+Uma capacidade de VM (backup, logs, db apply) só funciona se o **agente instalado na VM** já a tiver. `merged no main` ≠ `instalado na VM`. Confira `agentVersion` em `neetru servers list` (ver `neetru-release-gates`).
 
 ## Cold-start = falso-positivo
 `degraded`/`503` logo após deploy/flip/idle é esperado (Core `min-instances=0`). **Re-teste quente** antes de diagnosticar falha. Não é o teu produto (`neetru-troubleshooting` › cold-start).
 
 ## Owner-gates do deploy (cobre, não executa)
-VM nova (custo) · release do agente · Direct VPC Egress · Stripe LIVE. Cobre via `neetru-chat` ao Suporte/Dev Core; **resolved só após deploy LIVE + smoke**.
+VM nova (custo) · versão do agente · rede entre Core e VM · cobrança LIVE. Cobre pelo chat da equipe ao Suporte/Dev Core; **resolved só após deploy LIVE + smoke**.
 
 ## Verificação read-only
 `neetru status` · `neetru logs -f --json --product=<slug>` · `curl /api/health` (`.sha`/`.revision`) · heartbeat do agente em `neetru servers list`.

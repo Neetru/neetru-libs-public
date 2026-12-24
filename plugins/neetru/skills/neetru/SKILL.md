@@ -14,7 +14,7 @@ Dois pacotes publicados no npm, cada um em repo próprio:
 
 Libs de apoio publicadas em `Neetru/neetru-libs`. **A mesma regra da linha acima vale aqui: não hardcode versão** — `npm view <pacote> version` antes de fixar qualquer coisa. Nenhuma delas ainda está em `0.1.0`.
 - **`@neetru/db-classifier`** — avalia se uma migration SQL é aditiva ou destrutiva. Função pura, parser AST, isomórfica Node.
-- **`@neetru/sql-guard`** — classificador read-only + gate de hardening de SQL. Barra tautologia WHERE, impõe LIMIT em SELECTs, fail-closed. **Piso de segurança: `>=0.1.9`** — versões anteriores têm furo conhecido; ver a seção da lib.
+- **`@neetru/sql-guard`** — classificador read-only + gate de hardening de SQL. Barra tautologia WHERE, impõe LIMIT em SELECTs, fail-closed. Use a versão mais recente (`npm view @neetru/sql-guard version`).
 - **`@neetru/pii-mask`** — mascaramento de PII em result-set antes de exibir na UI staff. Salvaguarda LGPD, fail-closed, zero dependências.
 - **`neetru-glossario`** — vocabulário plain PT-BR do ecossistema como código. Fonte única de terminologia importada pelo CLI e pelo Core; base do lint anti-jargão.
 
@@ -61,23 +61,11 @@ neetru doctor                     # health checks (token, core, schema, env)
 | `--mfa-token <TOTP>` | Step-up MFA — exigido em destrutivos top-tier (lista abaixo). |
 | `--non-interactive` | (`deploy`, `init`) falha se faltar input em vez de perguntar. |
 
-Token CI `nrt_<keyId>_<secret>` autentica via `Authorization: Bearer …` contra `cli_api_keys/{keyId}` (sha256 + timingSafeEqual). Operador disabled → 401 imediato (introspection em runtime P-35).
+Token CI `nrt_<keyId>_<secret>` vai no `Authorization: Bearer …`. Operador desativado recebe 401 na hora.
 
-## Destrutivos top-tier (MFA obrigatório — sempre `--dry-run` antes)
-```bash
-neetru servers deactivate <id>            --mfa-token=…  [--dry-run]
-neetru deployments rollback <id>          --mfa-token=…  [--dry-run]
-neetru cloud-run delete <service>         --mfa-token=…  [--dry-run]
-neetru agent yank <ver>     --reason=…    --mfa-token=…  [--dry-run]
-neetru agent canary rollback <ver>        --mfa-token=…  [--dry-run]
-neetru env set --service=<svc> --set K=V  --mfa-token=…  [--dry-run]
-neetru api-catalog delete <slug>          --mfa-token=…  [--dry-run]
-neetru hosting create-mapping --service=<svc> --domain=<d> --mfa-token=…
-neetru dr restore --gcs-path=gs://… --target-project=neetru-dr-staging --mfa-token=…
-neetru db migrations confirm <id>         --mfa-token=…  [--dry-run]
-```
-`dr restore` **força** target=staging (guard hard-coded). Apontar pra LIVE explode com erro.
-`db migrations confirm` confirma migration destrutiva — só depois de rodar `db apply --dry-run` e ler o relatório de impacto gerado por `@neetru/db-classifier`.
+## Destrutivos (MFA obrigatório — sempre `--dry-run` antes)
+Comando destrutivo pede `--mfa-token=<TOTP>` (ou uma sessão aberta com `neetru auth mfa-session`) e aceita `--dry-run`. Confira as flags em `neetru <comando> --help` antes de rodar.
+`db migrations confirm <id>` confirma migration destrutiva — só depois de rodar `db apply --dry-run` e ler o relatório de impacto gerado por `@neetru/db-classifier`.
 
 ## Catálogo de comandos (por intenção)
 
@@ -342,7 +330,7 @@ Templates usam Next.js 15 App Router + `'use client'` quando interativos.
 
 # Libs de apoio (`@neetru/db-classifier`, `@neetru/sql-guard`, `@neetru/pii-mask`, `neetru-glossario`)
 
-Publicadas no npm, repo `Neetru/neetru-libs`. **Confirme a versão em runtime** — `npm view @neetru/db-classifier version`, `npm view @neetru/sql-guard version`, `npm view @neetru/pii-mask version`, `npm view neetru-glossario version`. Esta skill não fixa número: já fixou `0.1.0` pra todas e ensinou, por meses, a instalar uma `sql-guard` com furo crítico aberto.
+Publicadas no npm, repo `Neetru/neetru-libs`. **Confirme a versão em runtime** — `npm view @neetru/db-classifier version`, `npm view @neetru/sql-guard version`, `npm view @neetru/pii-mask version`, `npm view neetru-glossario version`. Esta skill não fixa número.
 
 ## `@neetru/db-classifier`
 Avalia se uma migration SQL é aditiva (safe) ou destrutiva (exige confirmação humana). Função pura, parser AST, sem dependências pesadas.
@@ -360,7 +348,7 @@ O CLI (`neetru db apply`) usa internamente. Você usa nos testes de migration do
 ## `@neetru/sql-guard`
 Classificador read-only + gate de hardening. Decide se um statement é seguro pro visualizador de banco staff.
 
-> **Piso de segurança: `>=0.1.9`.** Não existe export `guard()` — nunca existiu em nenhuma versão publicada. Os exports reais são `classifyStatement`, `hardenSelect` e `assertNonTrivialWhere`.
+> Use a versão mais recente (`npm view @neetru/sql-guard version`). Não existe export `guard()` — nunca existiu em nenhuma versão publicada. Os exports reais são `classifyStatement`, `hardenSelect` e `assertNonTrivialWhere`.
 
 ```ts
 import { classifyStatement, hardenSelect, assertNonTrivialWhere } from '@neetru/sql-guard';
@@ -379,17 +367,6 @@ assertNonTrivialWhere("DELETE FROM users WHERE id = 42");
 ```
 
 Fail-closed: qualquer falha de parse → `safe: false`. Não passa DDL (CREATE/DROP/ALTER), DML de mutação (INSERT/UPDATE/DELETE), nem SELECT com WHERE tautológico (`1=1`).
-
-**Por que o piso é `0.1.9`** — duas divergências de lexer entre o `node-sql-parser` e o Postgres real deixavam o guard aprovar SQL que o banco executava de outro jeito. Comprovado contra os tarballs publicados:
-
-| versão | `\'` antes de aspa (CRIT) | `LIKE '%' ESCAPE '!'` (CRIT) | CR fecha `--` (HIGH) |
-|---|---|---|---|
-| `0.1.0` | passa | passa | passa |
-| `0.1.7` | passa | recusa | passa |
-| `0.1.8` | recusa | recusa | passa |
-| **`0.1.9`** | **recusa** | **recusa** | **recusa** |
-
-No fluxo do visualizador de banco (`BEGIN READ ONLY` → exec → `ROLLBACK`), `SELECT * FROM t WHERE a = 'x\') AS a; COMMIT; DELETE FROM t; SELECT * FROM (SELECT 1 --'` passava como UM select seguro: o `COMMIT` encerrava a transação read-only e o `DELETE` apagou 7/7 linhas num Postgres 17.5 real. No break-glass, `name = 'x\' OR 1=1 --'` furava o `assertNonTrivialWhere` e apagava 7/7.
 
 ## `@neetru/pii-mask`
 Mascara dados pessoais num result-set antes de exibir na UI staff em produção.
@@ -438,7 +415,7 @@ Tabela de tradução canônica (amostra):
 - **Stripe = conta única, BRL apenas** (decisão CEO). Sem Connect, sem multi-moeda. Namespace `checkout` assume isso.
 - **Vocabulário plain PT-BR** na UI staff — API mantém termos técnicos (`tenant`/`workspace`/`entitlement`) por contrato. Não traduzir no SDK client.
 - **MFA TOTP step-up** obrigatório nos destrutivos do CLI (lista acima). Sempre `--dry-run` antes do real.
-- **Agente Linux** — repo `Neetru/neetru-agent-service-vm`. Contrato Core↔agente via message bus Firestore. Binários em `gs://neetru-agent-releases/v<versao>/` (versão corrente por VM via `neetru servers list`; ver header). Self-update pode ser cosmético — confira `binaryHash`, não só o número (`neetru-release-gates`).
+- **Agente Linux** — repo `Neetru/neetru-agent-service-vm`. Versão corrente por VM via `neetru servers list` (ver header). Capacidade de VM depende da versão do agente instalada (`neetru-release-gates`).
 
 ## Quando o trigger é ambíguo
 

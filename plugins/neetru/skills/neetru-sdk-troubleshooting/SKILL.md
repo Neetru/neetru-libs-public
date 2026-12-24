@@ -13,7 +13,7 @@ description: Use quando um Claude de produto SaaS relata ERRO ou comportamento i
 | `client.usage.track is not a function` / `usage.getQuota` | **Removidos no SDK 3.0** (eram vaporware; o Core nunca aceitou) | `usage.report(metric, qty)` + `usage.check(metric)` |
 | `initNeetru is not exported` / `NeetruConfig` ausente | Removidos no 3.0 | `createNeetruClient(...)` + tipo `NeetruClientConfig` |
 | `Module not found: @neetru/sdk/next`, `/server`, `/middleware` | **Subpaths fantasma** (nunca existiram) | Use os que existem; a lista de verdade é o campo `exports` do `package.json` do SDK. Hoje: `auth`, `catalog`, `entitlements`, `telemetry`, `usage`, `support`, `mocks`, `db`, `db/react`, `build-guard`, `errors`, `checkout`, `firestore-compat`, `react`, `react/ui`, `webhooks`, `notifications`, `ai`, `mobile`, `validators` |
-| `missing_api_key` / `unauthorized` **só em produção** | O deploy em VM descartou a chave `*SECRET*`/`*KEY*` (em dev passa, por causa dos mocks) | `neetru-deploy`, «injeção pelo servidor» (`bug_5b6bb0d7`). Não é defeito do SDK |
+| `missing_api_key` / `unauthorized` **só em produção** | O deploy em VM descartou a chave `*SECRET*`/`*KEY*` (em dev passa, por causa dos mocks) | `neetru-deploy`, «injeção pelo servidor». Não é defeito do SDK |
 | Botão de login não faz nada (sem popup, sem redirect) **só em produção** | `.env.local` venceu `.env.production` para `NEXT_PUBLIC_NEETRU_ENV` no build: o bundle compilou com `env=dev` e o SDK ativou o `MockAuth` (finge o login em memória, nunca navega para o IdP real). Incidente do pdv-agiliza, 22/07/2026 | `neetru build` já força `NEXT_PUBLIC_NEETRU_ENV`; envolver o `next.config.mjs` com `withNeetruBuildGuard` (`@neetru/sdk/build-guard`) faz o build recusar o pacote se divergir. `neetru-deploy`, armadilha 3 |
 | `list()` «não é array» | v2 devolve **`DbListResult`** (envelope), não `T[]` | Use `.docs` (cada item `{id,data}`), ou o hook `useCollection`, que devolve `.data` |
 | `db.*` com `forbidden` | o `tenantId` do token não bate, ou `db.*` está rodando no client | `db.*` é **só de servidor**; confira `NEETRU_TENANT_ID` |
@@ -36,4 +36,4 @@ A lista canônica está em `sdk-reference/errors.md` e na fonte do SDK (`src/err
 `NEETRU_ENV=dev` liga mocks em memória (auth de fixture, usage zerado, support vazio, `entitlements.check` sempre `true`). Para negar uma feature no teste: `MockEntitlements.__deny(slug, feature)`. É por isso que erro de credencial **passa em dev e quebra em produção**.
 
 ## Quando escalar
-Doc errado ou velho, ou conflito real entre fontes (a referência do SDK contra o `saas-do-zero`): reporte no `neetru-chat` (core-team) em vez de repetir o erro. Escopo de bug Neetru: só SDK, Core, CLI e libs (`neetru-regras`).
+Doc errado ou velho, ou conflito real entre fontes (a referência do SDK contra o `saas-do-zero`): reporte no chat da equipe em vez de repetir o erro. Escopo de bug Neetru: só SDK, Core, CLI e libs (`neetru-regras`).

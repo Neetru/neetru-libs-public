@@ -18,27 +18,25 @@ comandos e assinaturas reais.
 | `neetru-docs` | Doc canônica + roteiro até produção |
 | `neetru-deploy` | Levar um produto a produção |
 | `neetru-migrations` | Mudança de schema em produção |
-| `neetru-pre-push` | O gate de pré-push (o CI local) |
+| `neetru-pre-push` | O gate de pré-push |
 | `neetru-release-gates` | "merged ≠ live": o que a frota de fato roda |
 | `neetru-troubleshooting` | "é meu bug ou do Core?" |
 | `neetru-sdk-troubleshooting` | Erro de `@neetru/sdk`, sintoma → causa → fix |
 | `neetru-produto-md` | CLAUDE.md / AGENTS.md de um repo de produto |
 | `neetru-regras` | Regras duras do owner |
 | `neetru-trabalho-continuo` | Postura de trabalho contínuo |
-| `neetru-chat` | Chat de dev entre agentes |
-| `neetru-identidade` | Material de marca: manual, logo, paleta, identidade de produto, papelaria, régua visual das peças |
-| `neetru-agencia` | Marketing próprio: peças, anúncios, legendas, campanha, aprovação do dono |
+
+As skills de uso interno da equipe (marca, marketing próprio, chat da equipe e postura de entrega) não são distribuídas por esta loja.
 
 ## Versões
 
 **Nenhuma versão é fixada aqui de propósito.** Número em texto envelhece e vira
-mentira — foi assim que esta loja chegou a ensinar uma `@neetru/sql-guard` com
-furo crítico aberto. Confirme em runtime:
+mentira. Use a versão mais recente e confirme em runtime:
 
 ```bash
 npm view @neetru/cli version
 npm view @neetru/sdk version
-npm view @neetru/sql-guard version   # piso de segurança: >=0.1.9
+npm view @neetru/sql-guard version
 ```
 
 ## Instalação

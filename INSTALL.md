@@ -156,6 +156,4 @@ npm run sync:mirror -- <caminho-do-clone-da-loja>
 ```
 
 O gate de pré-push recusa o push quando `claude-skills/` mudou e o espelhamento
-não foi registrado. Nunca houve sincronização automática: o workflow que
-prometia isso falhou em 14/14 execuções (Actions da org sem cobrança). Detalhe
-em `scripts/store-sync.mjs` do repo privado.
+não foi registrado. Detalhe em `scripts/store-sync.mjs` do repo privado.

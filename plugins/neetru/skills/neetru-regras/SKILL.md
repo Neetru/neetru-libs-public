@@ -17,10 +17,9 @@ description: Use when an AI (Claude) working on a Neetru PRODUCT repo is about t
 
 ## Segurança e operação
 - **Segurança e confiabilidade acima de velocidade.** `--dry-run` em destrutivo, mudança incremental e revisável, type-check e build antes de produção. Entre dois caminhos, o mais confiável.
-- **O pre-push local É o CI** (o GitHub Actions da org está sem cobrança): todo repo Neetru tem o gate e push direto para `main` é bloqueado. Pular o gate (`NEETRU_SKIP_PREPUSH=1`) só em emergência, com o motivo escrito no PR; `--no-verify`, nunca. Repo sem gate: adote. Etapas, modo CI remoto e diagnóstico: `neetru-pre-push`.
+- **Todo repo Neetru tem o gate de pre-push**, e push direto para `main` é bloqueado. Pular o gate só em emergência, com o motivo escrito no PR; `--no-verify`, nunca. Repo sem gate: adote. Etapas, modo CI remoto e diagnóstico: `neetru-pre-push`.
 - **Licenças (dono, 29/10/2026):** nada AGPL em lugar nenhum; SSPL (MongoDB) só como banco interno, nunca oferecido a terceiros como serviço; GPL nunca no que é distribuído (e, no distribuído, nem LGPL). A etapa `licencas` do pre-push barra AGPL, SSPL e GPL no que roda. Exceção só com motivo escrito no `package.json`.
-- **Codex review por prudência**, sempre que possível, antes de commit ou deploy (uma camada além do gate completo).
-- **VMs são multipropósito e densas** (vários bancos e produtos juntos). O nome é `snee-NNN-role`, nunca o slug de um produto. O agente fica sempre na última versão.
+- **VMs são multipropósito e densas** (vários bancos e produtos juntos). Nunca nomeie VM pelo slug de um produto, e VM nova é custo: só com o dono.
 
 ## Marca e superfícies
 - **Português plain na UI humana.** Jargão estrangeiro sai da tela: `tenant`, `workspace`, `provisioning`, `entitlement`, `tier`, `provider`, `deployment`, `customer`, `staff` (e `billing` e `dunning` na tela do cliente). A biblioteca `neetru-glossario` guarda os termos e o Core tem o `lint:jargao`. Código, schema e API mantêm os nomes técnicos por contrato.
@@ -31,4 +30,4 @@ description: Use when an AI (Claude) working on a Neetru PRODUCT repo is about t
 - **Só BRL**, sem multi-moeda (decisão do CEO, 07/05/2026). O gateway e o desenho da cobrança mudaram desde então: confirme no `CLAUDE.md` do Core e no código antes de afirmar «é Stripe» ou «é Mercado Pago».
 
 ## Se a regra mudou
-A decisão nova do dono vence esta lista. Avise no `neetru-chat` para atualizar a skill.
+A decisão nova do dono vence esta lista. Avise no chat da equipe para atualizar a skill.
