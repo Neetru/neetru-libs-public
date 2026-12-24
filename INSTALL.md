@@ -5,9 +5,8 @@ a **loja** de onde as máquinas baixam. Lá, o conteúdo deste diretório fica n
 `plugins/`, `INSTALL.md`, `README.md`, `.claude-plugin/marketplace.json`.
 
 > Os caminhos abaixo são os da **loja**. Nenhum deles tem prefixo `claude-skills/`:
-> esse prefixo só existe no repo privado `Neetru/neetru-libs`, onde estes arquivos
-> são editados. Clonar o repo privado não é necessário — nem possível, pra quem não
-> tem acesso.
+> esse prefixo só existe no repositório-fonte, privado, onde estes arquivos são
+> editados. Clonar o repositório-fonte não é necessário.
 
 ---
 
@@ -23,6 +22,12 @@ neetru archive skills install  # instala/atualiza as skills em ~/.claude/skills/
 Roda de novo pra atualizar. É o caminho que as skills `neetru-onboarding` e
 `neetru-produto-md` mandam seguir. (O comando é `neetru archive skills install` —
 `neetru skills install` não existe.)
+
+> **Vindo da 1.7.1:** a 1.7.2 tirou da loja quatro skills de uso interno
+> (`neetru-agencia`, `neetru-chat`, `neetru-entrega-honesta` e `neetru-identidade`).
+> A atualização não apaga o que já estava em `~/.claude/skills/`: no Linux e no
+> Mac sobra um link quebrado; no Windows, a cópia antiga. Apague essas quatro
+> pastas à mão.
 
 ---
 
@@ -147,15 +152,13 @@ Se instalou por cópia manual, apague os diretórios de skill que copiou de
 
 ## Pra quem edita estas skills
 
-A fonte é o repo privado `Neetru/neetru-libs`, em `claude-skills/`. A loja é
+A fonte é um repositório privado da Neetru, na pasta `claude-skills/`. A loja é
 espelho — **não edite direto lá**, a próxima sincronização sobrescreve.
 
 ```bash
-# no repo privado, depois de editar claude-skills/
+# no repositório-fonte, depois de editar claude-skills/
 npm run sync:mirror -- <caminho-do-clone-da-loja>
 ```
 
 O gate de pré-push recusa o push quando `claude-skills/` mudou e o espelhamento
-não foi registrado. Nunca houve sincronização automática: o workflow que
-prometia isso falhou em 14/14 execuções (Actions da org sem cobrança). Detalhe
-em `scripts/store-sync.mjs` do repo privado.
+não foi registrado. Detalhe em `scripts/store-sync.mjs` do repositório-fonte.

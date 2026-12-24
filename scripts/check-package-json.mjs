@@ -7,8 +7,8 @@
  * Roda no `prepublishOnly` de cada pacote (cwd = pasta do pacote). Barra o
  * publish se o package.json tiver:
  *   - BOM UTF-8 — o Node tolera, mas o Vite/vitest não resolve o pacote
- *     ("Failed to load url @neetru/<lib>"). Aconteceu em 2026-07-15: 5 libs
- *     publicadas com BOM quebraram o vitest de todo consumidor.
+ *     ("Failed to load url @neetru/<lib>"). Um pacote publicado com BOM quebra
+ *     o vitest de todo consumidor.
  *   - mojibake (UTF-8 lido como Latin-1 e regravado: "Ã©", "Ã£", "Â"; ou lido
  *     como Windows-1252: "â€”", "â€œ", "â€™" — travessão/aspas viram "â€…").
  *   - JSON inválido.

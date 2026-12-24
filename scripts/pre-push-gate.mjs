@@ -8,8 +8,8 @@
  * Copie pra `scripts/pre-push-gate.mjs` do repo e ligue o hook (ver SKILL.md).
  * Sem dependências: só Node >= 18 e git. Detecta a stack sozinho.
  *
- * Contrato (igual em todo repo Neetru — o Core usa a variante estendida
- * `scripts/pre-push-check.mjs`, com os mesmos flags):
+ * Contrato (igual em todo repo Neetru — o Core usa uma variante estendida,
+ * com os mesmos flags):
  *   - push direto pra main/master: BLOQUEADO (fluxo branch -> PR -> merge)
  *   - push só de remoção de ref: não valida nada
  *   - etapas abortam na primeira falha; nada é enviado
@@ -29,7 +29,7 @@
  *   distribuído ("neetru": { "licencas": { "distribuido": true } }) a LGPL também.
  * Etapa lockfile no npm 10 (logo depois das licenças; SEMPRE, também no FAST; só em repo
  *   com package-lock.json): `npx --yes npm@10 ci --dry-run --ignore-scripts --no-audit
- *   --no-fund --prefer-offline`. Padrão da casa (dono, 11/11/2026): produção é Node 22
+ *   --no-fund --prefer-offline`. Padrão da casa: produção é Node 22
  *   LTS + npm 10, e o lockfile tem de passar no `npm ci` do npm 10. O PC de dev tem
  *   Node 24 + npm 11, que gera um lock que o npm 10 recusa ("Missing: @emnapi/core@x
  *   from lock file"); a quebra só aparecia no build do deploy/CI, longe de quem gerou o
@@ -52,7 +52,7 @@
  *   controle e pode delegar por app — mas honra FAST (pula `test`/`test:*`) e
  *   FULL (acrescenta `build`) igual a ela. `--plan` imprime o comando real.
  *
- * Modo CI remoto (ordem do dono, 12/11/2026: o PC principal só edita e envia; tsc, testes e
+ * Modo CI remoto (o PC principal só edita e envia; tsc, testes e
  *   build rodam na VM de CI e o merge exige o portão completo VERDE no SHA da ponta):
  *   `git config neetru.ci remoto` (uma vez por clone; config local, NUNCA --global; só o
  *   valor exato `remoto` liga, qualquer outro é ignorado com aviso) liga o modo LEVE: o gate
@@ -66,7 +66,7 @@
  *   e vence a config: é como a VM de CI roda o gate.
  *
  * Flags (env ou CLI):
- *   NEETRU_SKIP_PREPUSH=1     pula tudo (emergência — declare no PR)
+ *   NEETRU_SKIP_PREPUSH=1     não roda o gate (só emergência; motivo no PR)
  *   NEETRU_PREPUSH_FULL=1     inclui build
  *   NEETRU_PREPUSH_FAST=1     pula testes
  *   NEETRU_ALLOW_MAIN_PUSH=1  permite push direto pra main/master
@@ -93,7 +93,7 @@ const PROTECTED_BRANCHES = ['refs/heads/main', 'refs/heads/master'];
  * correctly locate the repository"). Num worktree o pre-push recebe
  * GIT_DIR=<repo>/.git/worktrees/<nome>. Herdadas pelas etapas, fazem QUALQUER git
  * rodado por elas — ex.: teste que cria repo em tmpdir com `git init`/`git config`/
- * `git commit` — operar no repo do push (incidente 2026-10-01: core.bare=true,
+ * `git commit` — operar no repo do push (ex.: core.bare=true,
  * user.name de teste e commit "init" no clone real). Lista = `git rev-parse
  * --local-env-vars` (git 2.53) + GIT_NAMESPACE + GIT_QUARANTINE_PATH; os pares
  * GIT_CONFIG_KEY_<n>/GIT_CONFIG_VALUE_<n> saem junto com GIT_CONFIG_COUNT.
@@ -166,7 +166,7 @@ export function parseFlags(argv = [], env = {}) {
 /**
  * Etapa `npm run <script>`. `detail` carrega o CORPO do script no package.json
  * porque o `--plan` imprimia só o nome e escondia o que de fato roda — num
- * monorepo multi-stack isso tornava o contorno invisível (bug_e0fb387f).
+ * monorepo multi-stack isso tornava o contorno invisível.
  */
 const npmRun = (script, scripts = {}) => ({
   name: script,
@@ -204,7 +204,7 @@ export function posicaoDaEtapaDocs(steps = []) {
  * roda. Pular validação por engano é pior do que rodar à toa — e quando a
  * ferramenta EXISTE e quebra, a etapa barra o push normalmente (fail-closed).
  * Antes disso, sem `go` no PATH a etapa saía != 0 e BARRAVA o push de um repo
- * que nem é Go, sem explicar por quê (bug_e0fb387f).
+ * que nem é Go, sem explicar por quê.
  */
 const toolCache = new Map();
 export function toolExists(cmd, env = process.env) {
@@ -248,13 +248,9 @@ export const GO_SCAN_IGNORE = new Set(['node_modules', '.git', 'vendor', 'dist',
 /**
  * Onde está o `go.mod` — raiz, pasta declarada, ou achado em profundidade 1–2.
  *
- * bug_e0fb387f, segunda rodada (2026-10-11): a primeira correção olhava só
- * `<raiz>/go.mod`, então cobria o layout PLANO (go.mod e package.json juntos na
- * raiz) e deixava de fora justamente o ANINHADO — `apps/agent/go.mod` com a raiz
- * sem go.mod, que é o caso que originou o bug. A sessão do Zelo pegou isso
- * conferindo a linha depois que eu já tinha fechado o bug dizendo "monorepo
- * multi-stack resolvido". Era mais do que foi entregue, e o buraco silencioso
- * era o próprio sintoma que o bug descrevia.
+ * Olhar só `<raiz>/go.mod` cobre o layout PLANO (go.mod e package.json juntos na
+ * raiz) e deixa de fora justamente o ANINHADO — `apps/agent/go.mod` com a raiz
+ * sem go.mod —, e aí a perna Go sumiria calada.
  *
  * Ordem: `neetru.goDir` declarado vence (o repo sabe de si); depois a raiz;
  * depois varredura rasa. Para na profundidade 2 de propósito — ir mais fundo
@@ -289,7 +285,7 @@ export function planOverrideSteps(override, scripts = {}, flags = {}) {
     .filter((s) => !(flags.fast && isTestStepName(s)))
     .map((s) => (scripts[s] ? npmRun(s, scripts) : { name: s, error: `script "${s}" não existe no package.json` }));
   // FULL só existia no caminho da auto-detecção: o override retornava cedo e
-  // nunca ganhava o build (bug_e0fb387f). Só acrescenta se o repo não listou.
+  // nunca ganhava o build. Só acrescenta se o repo não listou.
   if (flags.full && scripts.build && !override.includes('build')) steps.push(npmRun('build', scripts));
   return steps;
 }
@@ -318,12 +314,12 @@ export function describeStep(step) {
 
 // ─── etapa lockfile no npm 10 ────────────────────────────────────────────────
 //
-// Padrão da casa (dono, 11/11/2026): produção é Node 22 LTS e npm 10, e o lockfile tem
+// Padrão da casa: produção é Node 22 LTS e npm 10, e o lockfile tem
 // de passar no `npm ci` do npm 10. O PC de desenvolvimento tem Node 24 e npm 11, e é
 // aqui que o lock é gerado: o npm 11 OMITE as entradas de topo `node_modules/@emnapi/*`
 // (dependências opcionais de pacotes wasm32), e o `npm ci` do npm 10 reprova com
-// "Missing: @emnapi/core@x from lock file". Foi o que derrubou o portão remoto do SDK
-// no `npm ci` (bug_0ba83586): a quebra só aparecia no build, longe de quem gerou o lock.
+// "Missing: @emnapi/core@x from lock file". A quebra só aparecia no build, longe de
+// quem gerou o lock.
 //
 // `npm ci --dry-run` só monta a árvore ideal e compara com o lock (não escreve em
 // `node_modules`; ~5 s com o npm@10 já no cache do npx). Por isso roda SEMPRE, também
@@ -461,7 +457,7 @@ export function dicaDaFalha(stepName) {
  * `hasTool(cmd)` diz se o binário está no PATH; é injetável pra teste e o
  * default `() => true` mantém a função determinística quando o teste não liga.
  *
- * bug_e0fb387f: a perna Go era `hasGoMod && !pkg`, então criar o package.json
+ * A perna Go já foi `hasGoMod && !pkg`, e então criar o package.json
  * de raiz — justamente a correção recomendada pra monorepo multi-stack —
  * DESLIGAVA a perna Go inteira, sem aviso nenhum. Agora as duas coexistem: um
  * repo com go.mod E package.json na raiz valida os dois lados. O override
@@ -491,10 +487,10 @@ function planStackSteps({ pkg, hasTsconfig, hasGoMod, goDir, flags = {}, hasTool
   return steps;
 }
 
-// ─── modo CI remoto (12/11/2026) ─────────────────────────────────────────────
+// ─── modo CI remoto ──────────────────────────────────────────────────────────
 //
-// Ordem do dono: o PC principal só edita e envia; build, tsc e testes rodam na VM de CI
-// (`bash S:/Documents/Neetru/oracle-ci/ci.sh portao <repo> <sha>`), e o merge só sai com o
+// O PC principal só edita e envia; build, tsc e testes rodam na VM de CI
+// (`neetru ci portao <repo> <sha>`), e o merge só sai com o
 // portão completo VERDE no SHA da ponta. O push ao GitHub segue passando por este gancho,
 // mas no modo LEVE: só as etapas baratas e sem node_modules. Liga-se uma vez por clone,
 // com `git config neetru.ci remoto` (config local, vale para todos os worktrees do clone).
@@ -628,12 +624,12 @@ export function avisoDeEtapaPesadaTirada(nome) {
 
 // ─── aviso: fonte rastreada apagada do disco ─────────────────────────────────
 //
-// POR QUE ISTO EXISTE (incidente 2026-10-12, neetru-libs):
-// uma limpeza de `node_modules` num repo com npm workspaces apagou 94 arquivos
-// de `packages/*` — 14.258 linhas de FONTE. Em workspaces, `node_modules/@escopo/*`
+// POR QUE ISTO EXISTE:
+// uma limpeza de `node_modules` num repo com npm workspaces pode apagar a FONTE
+// de `packages/*`. Em workspaces, `node_modules/@escopo/*`
 // são links para `packages/*`, e uma remoção que SEGUE links (o
 // `Remove-Item -Recurse` do PowerShell 5.1 faz isso com junction) leva o alvo
-// junto. O dano ficou invisível até o build quebrar, longe da causa.
+// junto. O dano fica invisível até o build quebrar, longe da causa.
 //
 // A guarda de `node_modules` ausente/vazio não pega este caso: `node_modules`
 // pode estar perfeito enquanto a fonte evaporou.
@@ -645,8 +641,8 @@ export function avisoDeEtapaPesadaTirada(nome) {
  * `--literal-pathspecs` em todo `restore`/`rm`: depois do `--` o git lê o
  * caminho como PADRÃO, não como nome. `app/[id]/page.tsx` (rota do Next.js)
  * casa com `app/i/` e `app/d/`: sem o flag, o `restore` joga fora a edição não
- * salva desses irmãos e o `rm` APAGA do disco os que estão intactos (testado em
- * 2026-10-13, git 2.53). É a mesma classe de dano do `git restore .`.
+ * salva desses irmãos e o `rm` APAGA do disco os que estão intactos (testado no
+ * git 2.53). É a mesma classe de dano do `git restore .`.
  *
  * `restaurarTodos` roda IGUAL no Git Bash e no PowerShell: o alias `!` é
  * executado pelo sh do próprio git, então o pipe acontece lá dentro. Passar a
@@ -777,7 +773,7 @@ export function describeDeletedTracked(arquivos = [], limite = 5) {
  * e some na saída delas (no gate da loja, linha 2 de 169); quem empurra com
  * `| tail` só vê a última linha. Vazio quando não há nada apagado.
  *
- * `falhou`: no incidente que originou o aviso, a fonte some, o typecheck
+ * `falhou`: no caso que originou o aviso, a fonte some, o typecheck
  * quebra e o gate ABORTA. Aí o lembrete aponta o aviso como causa provável:
  * sem ele, quem lê "ABORTADO" vai caçar erro no código.
  */
@@ -789,14 +785,14 @@ export function lembreteApagados(n = 0, { falhou = false } = {}) {
     : `${base} (ver aviso acima; o push não foi barrado)`;
 }
 
-// ─── etapa que não chegou ao fim (02/11/2026) ────────────────────────────────
+// ─── etapa que não chegou ao fim ────────────────────────────────────────────
 
 /**
  * Códigos de saída do Windows que dizem "o processo não conseguiu rodar" — ambiente, não
- * reprovação. Mesmo critério do pre-deploy-check e do pre-push do Core: em 30/10/2026 uma
- * etapa saiu em 0,0 s com 0xC0000142, o portão escreveu que tinha falhado e a equipe foi caçar
- * defeito em código certo. Só entram códigos que são ambiente com certeza; violação de acesso
- * (0xC0000005) e estouro de pilha (0xC00000FD) ficam de fora, podem ser do código medido.
+ * reprovação. Sem essa distinção, uma etapa que sai em 0,0 s com 0xC0000142 aparece como
+ * falha, e o defeito é procurado em código certo. Só entram códigos que são ambiente com
+ * certeza; violação de acesso (0xC0000005) e estouro de pilha (0xC00000FD) ficam de fora,
+ * podem ser do código medido.
  */
 export const SAIDAS_DE_AMBIENTE_NO_WINDOWS = new Map([
   [0xc0000142, 'o processo não conseguiu iniciar (0xC0000142: console órfão ou recursos do Windows esgotados)'],
@@ -863,11 +859,10 @@ export function planDocsStep({ config, changedFiles, cliVersion, flags }) {
   return { name: 'docs', cmd: 'neetru', args: ['docs', 'check', '--changed', '--offline'] };
 }
 
-// ─── Licenças (wi_ace1aaaa, 31/10/2026) ──────────────────────────────────────
+// ─── Licenças ────────────────────────────────────────────────────────────────
 //
-// Pedido do dono depois da auditoria de 29/10 (laudo em
-// neetru-assessoria/auditoria-licencas-2026-10-29): 0 AGPL, 0 SSPL e 0 GPL no que
-// roda na plataforma. Esta etapa impede que entre. Roda NO PROCESSO, sem rede e
+// Regra da casa: 0 AGPL, 0 SSPL e 0 GPL no que roda na plataforma. Esta etapa
+// impede que entre. Roda NO PROCESSO, sem rede e
 // sem instalar nada: lê o campo `license` de cada pacote dos package-lock.json
 // rastreados pelo git. Licença vazia no lockfile vira AVISO, nunca bloqueio — o
 // pre-push não pode depender do registro do npm.
@@ -1220,11 +1215,11 @@ export async function main(argv = process.argv.slice(2), env = process.env, cwd 
       process.stdout.write('[pre-push]   licencas: no processo, sem rede — campo license dos package-lock.json rastreados\n');
     }
     // O resumo acima só tem nomes de script; num monorepo isso esconde o que
-    // roda por app (bug_e0fb387f). Aqui vai o comando real de cada etapa.
+    // roda por app. Aqui vai o comando real de cada etapa.
     for (const s of steps) process.stdout.write(`[pre-push]   ${describeStep(s)}\n`);
     return 0;
   }
-  // Toda saída com falha também carrega o lembrete: no incidente que originou
+  // Toda saída com falha também carrega o lembrete: no caso que originou
   // o aviso, é justamente por aqui que o gate sai (a fonte some, o typecheck quebra).
   const lembreteFalha = lembreteApagados(apagados, { falhou: true });
   if (steps.length === 0) {
@@ -1284,11 +1279,9 @@ export async function main(argv = process.argv.slice(2), env = process.env, cwd 
  * Compara pelo caminho REAL dos dois lados. O loader do Node resolve
  * link/junction no `import.meta.url`, mas o `argv[1]` chega como foi digitado.
  * Só com `path.resolve` (sem realpath): chamado por um caminho que passa por
- * uma junction — convenção da casa pra repo novo é pasta em `S:` com junction
- * em `Documents` — o real do `import.meta.url` diferia do resolved do
- * `argv[1]` e o gate saía 0 CALADO, sem rodar etapa nenhuma (porta aberta
- * sistêmica P73-gates; mesmo padrão do `ehExecucaoDireta` do neetru-core,
- * scripts/lib/execucao-direta.mjs).
+ * uma junction (ex.: a pasta do repo em outro disco, com junction na pasta de
+ * documentos), o real do `import.meta.url` diferia do resolved do
+ * `argv[1]` e o gate saía 0 CALADO, sem rodar etapa nenhuma.
  */
 function caminhoReal(p) {
   const absoluto = path.resolve(p);

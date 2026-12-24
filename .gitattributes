@@ -6,7 +6,7 @@
 # sair em CRLF: com "#!...\r\n" o vite não reconhece o shebang (o hashbangRE
 # dele é /^#!.*\n/, e o "." não casa "\r"), não o tira do código, e o import do
 # arquivo pelo vitest morre em "SyntaxError: Invalid or unexpected token".
-# Medido no item P73-gates (Neetru/neetru-sdk#47). Aqui os testes de scripts/
+# Aqui os testes de scripts/
 # rodam em node --test, que tolera o CRLF; a regra fecha a porta antes que um
 # teste em vitest passe a importar um desses scripts — inclusive o template
 # do gate (plugins/neetru/skills/neetru-pre-push/pre-push-gate.mjs), que a

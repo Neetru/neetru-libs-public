@@ -5,16 +5,16 @@ description: Operar `@neetru/cli` (control plane do Neetru Core via terminal —
 
 # /neetru — CLI control plane + SDK runtime
 
-Dois pacotes publicados no npm, cada um em repo próprio:
+Dois pacotes publicados no npm:
 
-- **`@neetru/cli`** — bin `neetru`. Control plane do Core via terminal. ~55 comandos. Repo: `Neetru/neetru-cli`.
-- **`@neetru/sdk`** — runtime que produtos SaaS Neetru consomem. `createNeetruClient(...)` + 13 namespaces + subpaths. Universal (browser, Node ≥18, Edge), ESM-first, tree-shakable, sem side effects. Repo: `Neetru/neetru-sdk`.
+- **`@neetru/cli`** — bin `neetru`. Control plane do Core via terminal. ~55 comandos.
+- **`@neetru/sdk`** — runtime que produtos SaaS Neetru consomem. `createNeetruClient(...)` + 13 namespaces + subpaths. Universal (browser, Node ≥18, Edge), ESM-first, tree-shakable, sem side effects.
 
-> **Versões (última verificação 2026-09-30):** CLI `2.28.8` · SDK `3.6.0` · agente Linux: por VM (`neetru servers list`) · Core CalVer `2026.07.x`. **Não hardcode** em código — confirme em runtime: `npm view @neetru/cli version`, `npm view @neetru/sdk version`, `neetru servers list` (agente por VM), `/api/health` (`.sha`/`.revision` do Core). Números em texto envelhecem; o header aqui é só "por onde andava".
+> **Versões:** esta skill não fixa número. **Não hardcode** em código — confirme em runtime: `npm view @neetru/cli version`, `npm view @neetru/sdk version`, `neetru servers list` (agente por VM), `/api/health` (`.sha`/`.revision` do Core). Número escrito em texto envelhece.
 
-Libs de apoio publicadas em `Neetru/neetru-libs`. **A mesma regra da linha acima vale aqui: não hardcode versão** — `npm view <pacote> version` antes de fixar qualquer coisa. Nenhuma delas ainda está em `0.1.0`.
+Libs de apoio publicadas no npm. **A mesma regra da linha acima vale aqui: não hardcode versão** — `npm view <pacote> version` antes de fixar qualquer coisa. Nenhuma delas ainda está em `0.1.0`.
 - **`@neetru/db-classifier`** — avalia se uma migration SQL é aditiva ou destrutiva. Função pura, parser AST, isomórfica Node.
-- **`@neetru/sql-guard`** — classificador read-only + gate de hardening de SQL. Barra tautologia WHERE, impõe LIMIT em SELECTs, fail-closed. **Piso de segurança: `>=0.1.9`** — versões anteriores têm furo conhecido; ver a seção da lib.
+- **`@neetru/sql-guard`** — classificador read-only + gate de hardening de SQL. Barra tautologia WHERE, impõe LIMIT em SELECTs, fail-closed. Versão mínima `0.1.9`; use a mais recente (`npm view @neetru/sql-guard version`).
 - **`@neetru/pii-mask`** — mascaramento de PII em result-set antes de exibir na UI staff. Salvaguarda LGPD, fail-closed, zero dependências.
 - **`neetru-glossario`** — vocabulário plain PT-BR do ecossistema como código. Fonte única de terminologia importada pelo CLI e pelo Core; base do lint anti-jargão.
 
@@ -33,7 +33,7 @@ Trigger fraco (mas vale puxar):
 - "Como faço login no Core", "rodar comando no Core", "ver últimos audits".
 
 NÃO use quando:
-- Chamada REST direta ao Core sem passar pelo CLI/SDK → doc do endpoint (`docs/sistema/ARCHITECTURE.md` / `src/app/api/`).
+- Chamada REST direta ao Core sem passar pelo CLI/SDK → a doc do endpoint (`neetru docs list` e `neetru docs get <slug>`).
 - Infra GCP crua (`gcloud …`) sem envolver o CLI.
 
 ---
@@ -58,30 +58,18 @@ neetru doctor                     # health checks (token, core, schema, env)
 | `--json` | Saída machine-readable (NDJSON em comandos stream-like como `logs`/`audit tail -f`). |
 | `--yes` (`--force`) | Pula confirmação interativa (modo script/CI). |
 | `--dry-run` | Valida e mostra efeito **sem aplicar**. Usar SEMPRE em destrutivos antes do real. |
-| `--mfa-token <TOTP>` | Step-up MFA — exigido em destrutivos top-tier (lista abaixo). |
+| `--mfa-token <TOTP>` | Step-up MFA — exigido nos comandos destrutivos (confira em `neetru <comando> --help`). |
 | `--non-interactive` | (`deploy`, `init`) falha se faltar input em vez de perguntar. |
 
-Token CI `nrt_<keyId>_<secret>` autentica via `Authorization: Bearer …` contra `cli_api_keys/{keyId}` (sha256 + timingSafeEqual). Operador disabled → 401 imediato (introspection em runtime P-35).
+Token CI `nrt_<keyId>_<secret>` vai no `Authorization: Bearer …`. Operador desativado recebe 401 na hora.
 
-## Destrutivos top-tier (MFA obrigatório — sempre `--dry-run` antes)
-```bash
-neetru servers deactivate <id>            --mfa-token=…  [--dry-run]
-neetru deployments rollback <id>          --mfa-token=…  [--dry-run]
-neetru cloud-run delete <service>         --mfa-token=…  [--dry-run]
-neetru agent yank <ver>     --reason=…    --mfa-token=…  [--dry-run]
-neetru agent canary rollback <ver>        --mfa-token=…  [--dry-run]
-neetru env set --service=<svc> --set K=V  --mfa-token=…  [--dry-run]
-neetru api-catalog delete <slug>          --mfa-token=…  [--dry-run]
-neetru hosting create-mapping --service=<svc> --domain=<d> --mfa-token=…
-neetru dr restore --gcs-path=gs://… --target-project=neetru-dr-staging --mfa-token=…
-neetru db migrations confirm <id>         --mfa-token=…  [--dry-run]
-```
-`dr restore` **força** target=staging (guard hard-coded). Apontar pra LIVE explode com erro.
-`db migrations confirm` confirma migration destrutiva — só depois de rodar `db apply --dry-run` e ler o relatório de impacto gerado por `@neetru/db-classifier`.
+## Destrutivos (MFA obrigatório — sempre `--dry-run` antes)
+Comando destrutivo pede `--mfa-token=<TOTP>` (ou uma sessão aberta com `neetru auth mfa-session`) e aceita `--dry-run`. Confira as flags em `neetru <comando> --help` antes de rodar.
+`db migrations confirm <id>` confirma migration destrutiva — só depois de rodar `db apply --dry-run` e ler o relatório de impacto gerado por `@neetru/db-classifier`.
 
 ## Catálogo de comandos (por intenção)
 
-Detalhes em `cli/src/commands/<nome>.ts` do repo `Neetru/neetru-cli` e em `docs/sistema/manuais/devex/cli-reference/`.
+Detalhes em `neetru <comando> --help` (traz exemplos) e na doc da CLI (`neetru docs open cli`).
 
 | Intenção | Comandos |
 |---|---|
@@ -93,7 +81,7 @@ Detalhes em `cli/src/commands/<nome>.ts` do repo `Neetru/neetru-cli` e em `docs/
 | **Catálogo público** | `publish [--draft] [--unpublish]` (Firestore `public_products/`) |
 | **Clientes (tenants)** | `tenants list/get/create/update/suspend/reactivate` |
 | **Workspaces** | `workspaces create/list/get/advance/open` — `create` devolve `oauthClientSecret` **uma vez só** |
-| **Servidores (VMs)** | `servers list/provision/deactivate/dispatch` — provision = **GCP-only** (decisão owner 2026-05-14) |
+| **Servidores (VMs)** | `servers list/provision/deactivate/dispatch` — provision = **GCP-only** |
 | **Deploys** | `deployments create`, `deployments rollback <id>` (destrutivo) |
 | **Cloud Run** | `cloud-run pause/resume/delete` (delete IRREVERSÍVEL) |
 | **Catálogo de API** | `api-catalog create/update/archive/delete` |
@@ -123,10 +111,10 @@ Detalhes em `cli/src/commands/<nome>.ts` do repo `Neetru/neetru-cli` e em `docs/
 - **VMs são multipropósito**: rodam vários bancos/produtos juntos. Wizards (`new`, `servers provision`) NÃO devem criar VM nova quando uma existe — confirmar antes.
 - **`new` ≠ `init`**: `new` é macro end-to-end (registry + workspace + scaffold + abre browser). `init` só faz scaffold local Next.js.
 - **OAuth secret one-time**: `workspaces create` devolve `oauthClientSecret` UMA VEZ. Perdeu = rotacionar via painel.
-- **Prefixo canônico**: `https://api.neetru.com/cli/v1/*`. Legado `/api/oauth/*` **depreciado 2026-05-15, some 2026-07-01** → migrar pra `/api/v1/oauth/*`.
+- **Prefixo canônico**: `https://api.neetru.com/cli/v1/*`. O legado `/api/oauth/*` não existe mais: use `/api/v1/oauth/*`.
 - **`neetru db` vs `neetru products db`**: `neetru db` é developer-facing (schema, migrations, pipeline local). `neetru products db` é staff/plano de controle (fleet-wide, registro Core). Não confundir.
 - **`db apply` sem `--dry-run` em migração destrutiva**: o pipeline pausa e pede `db migrations confirm <id> --mfa-token=…`. Não tem como pular — `@neetru/db-classifier` detecta DROP/ALTER COLUMN/TRUNCATE/etc automaticamente.
-- **`.env.local` vs `.env.production` no build**: o Next.js carrega `.env.local` (disco do dev) ANTES de `.env.production`, e não sobrescreve valores já definidos — um `.env.local` esquecido com `NEETRU_ENV=dev` fazia builds de PRODUÇÃO compilarem com o SDK em modo mock (login real desativado silenciosamente, incidente pdv-agiliza 2026-07-22). `neetru build` (>= 2.26.2) já força `NEXT_PUBLIC_NEETRU_ENV=<targetEnv>` (default `prod`) via spawn-env pra stacks `node`/`static` — automático, sem ação do dev. Envolver `next.config.mjs` com `withNeetruBuildGuard` (`@neetru/sdk/build-guard`, >= 3.1.15) faz o `neetru build` conferir pós-build e recusar empacotar se divergir.
+- **`.env.local` vs `.env.production` no build**: o Next.js carrega `.env.local` (disco do dev) ANTES de `.env.production`, e não sobrescreve valores já definidos — um `.env.local` esquecido com `NEETRU_ENV=dev` fazia builds de PRODUÇÃO compilarem com o SDK em modo mock (login real desativado silenciosamente). `neetru build` (>= 2.26.2) já força `NEXT_PUBLIC_NEETRU_ENV=<targetEnv>` (default `prod`) via spawn-env pra stacks `node`/`static` — automático, sem ação do dev. Envolver `next.config.mjs` com `withNeetruBuildGuard` (`@neetru/sdk/build-guard`, >= 3.1.15) faz o `neetru build` conferir pós-build e recusar empacotar se divergir.
 
 ---
 
@@ -235,7 +223,7 @@ import { withNeetruBuildGuard } from '@neetru/sdk/build-guard';
 
 ## Build — env do bundle (`NEXT_PUBLIC_NEETRU_ENV`)
 
-O Next.js carrega `.env.local` (disco do dev) ANTES de `.env.production` e não sobrescreve valores já definidos — um `.env.local` esquecido com `NEETRU_ENV=dev` fazia builds de PRODUÇÃO compilarem com o SDK em modo `MockAuth` (login real desativado silenciosamente — incidente pdv-agiliza, 2026-07-22, `@neetru/cli@2.26.2` + `@neetru/sdk@3.1.15`).
+O Next.js carrega `.env.local` (disco do dev) ANTES de `.env.production` e não sobrescreve valores já definidos — um `.env.local` esquecido com `NEETRU_ENV=dev` fazia builds de PRODUÇÃO compilarem com o SDK em modo `MockAuth` (login real desativado silenciosamente). A proteção abaixo vale a partir de `@neetru/cli@2.26.2` e `@neetru/sdk@3.1.15`.
 
 `neetru build` (stacks `node`/`static`) já força `NEXT_PUBLIC_NEETRU_ENV=<targetEnv>` (default `prod`) via spawn-env — automático, sem ação do dev. Recomendado também envolver `next.config.mjs`:
 
@@ -287,7 +275,7 @@ function ExportButton() {
   return <button disabled={isReadonly}>Exportar CSV</button>;
 }
 ```
-`mode='readonly'` é a decisão CEO §5 — mostra a feature mas inerte em vez de esconder ou bloquear.
+`mode='readonly'` mostra a feature, mas inerte, em vez de esconder ou bloquear.
 
 ### `useCollection` / `useDoc` (via `/db/react`)
 ```tsx
@@ -305,13 +293,13 @@ const { data, isLoading, syncState } = useCollection(client.db.collection('pedid
 ## Modo dev (`NEETRU_ENV=dev`)
 Setar `NEETRU_ENV=dev` faz o factory devolver **mocks in-memory** pra todos os namespaces stateful (`auth` → `DEV_FIXTURE_USER` previsível, `usage` zera quota, `support` lista vazia, `db` mapa interno, `notifications` in-memory). Permite rodar o produto SaaS local sem provisionar conta Neetru. Mocks também exportáveis manualmente do `/mocks` pra testes: `MockAuth`, `MockUsage`, `MockSupport`, `MockEntitlements`, `MockDb`, `MockCheckout`, `MockWebhooks`, `MockNotifications`.
 
-## Dev local na máquina — o que existe de verdade (conferido no código do CLI em 2026-10-09)
+## Dev local na máquina — o que existe de verdade
 
 | Peça | Como rodar | Observação |
 |---|---|---|
 | SDK sem conta Neetru | `NEETRU_ENV=dev` (`neetru env switch dev`) | Mocks em memória. Negar feature em teste: `MockEntitlements.__deny(slug, feature)`. Zerar fixtures: `neetru mocks reset` |
 | Banco **real** do produto | `neetru dev` | Container Postgres 16 / MySQL 8 do engine em `.neetru/db.json` + `db apply` automático a cada save do schema ("salvar = aplicado"). Ctrl-C para o container. É o caminho pra testar SQL/migração de verdade antes da VM |
-| Só o banco, sem watch | `neetru dev up` | Lê `database.engine` do `neetru.config.json`, gera `neetru-compose.dev.yml` e imprime a `DATABASE_URL` pro `.env.local`. **Até sair a CLI com o fix `neetru-cli#58`, o `dev up` falha** (o compose antigo pedia um `Dockerfile.agent` que nunca era gravado) — use `neetru dev` |
+| Só o banco, sem watch | `neetru dev up` | Lê `database.engine` do `neetru.config.json`, gera `neetru-compose.dev.yml` e imprime a `DATABASE_URL` pro `.env.local`. Se o `dev up` pedir um `Dockerfile.agent`, a CLI está velha: atualize (`npm i -g @neetru/cli`) ou use `neetru dev` |
 | App | `npm run dev` | Fora de container |
 | Checar o app antes do deploy | `neetru smoke` | Contra o app local; `--prod <url>` soma um smoke básico de produção |
 | Contexto do projeto | `neetru dev use --product <slug> --sync` · `dev status` · `dev sync --write-db` | Grava `.neetru/dev.json`; `--write-db` traz os bancos dev do Core pro `.neetru/db.json` |
@@ -342,7 +330,7 @@ Templates usam Next.js 15 App Router + `'use client'` quando interativos.
 
 # Libs de apoio (`@neetru/db-classifier`, `@neetru/sql-guard`, `@neetru/pii-mask`, `neetru-glossario`)
 
-Publicadas no npm, repo `Neetru/neetru-libs`. **Confirme a versão em runtime** — `npm view @neetru/db-classifier version`, `npm view @neetru/sql-guard version`, `npm view @neetru/pii-mask version`, `npm view neetru-glossario version`. Esta skill não fixa número: já fixou `0.1.0` pra todas e ensinou, por meses, a instalar uma `sql-guard` com furo crítico aberto.
+Publicadas no npm. **Confirme a versão em runtime** — `npm view @neetru/db-classifier version`, `npm view @neetru/sql-guard version`, `npm view @neetru/pii-mask version`, `npm view neetru-glossario version`. Esta skill não fixa número.
 
 ## `@neetru/db-classifier`
 Avalia se uma migration SQL é aditiva (safe) ou destrutiva (exige confirmação humana). Função pura, parser AST, sem dependências pesadas.
@@ -360,7 +348,7 @@ O CLI (`neetru db apply`) usa internamente. Você usa nos testes de migration do
 ## `@neetru/sql-guard`
 Classificador read-only + gate de hardening. Decide se um statement é seguro pro visualizador de banco staff.
 
-> **Piso de segurança: `>=0.1.9`.** Não existe export `guard()` — nunca existiu em nenhuma versão publicada. Os exports reais são `classifyStatement`, `hardenSelect` e `assertNonTrivialWhere`.
+> Versão mínima `0.1.9`; use a mais recente (`npm view @neetru/sql-guard version`). Não existe export `guard()` — nunca existiu em nenhuma versão publicada. Os exports reais são `classifyStatement`, `hardenSelect` e `assertNonTrivialWhere`.
 
 ```ts
 import { classifyStatement, hardenSelect, assertNonTrivialWhere } from '@neetru/sql-guard';
@@ -379,17 +367,6 @@ assertNonTrivialWhere("DELETE FROM users WHERE id = 42");
 ```
 
 Fail-closed: qualquer falha de parse → `safe: false`. Não passa DDL (CREATE/DROP/ALTER), DML de mutação (INSERT/UPDATE/DELETE), nem SELECT com WHERE tautológico (`1=1`).
-
-**Por que o piso é `0.1.9`** — duas divergências de lexer entre o `node-sql-parser` e o Postgres real deixavam o guard aprovar SQL que o banco executava de outro jeito. Comprovado contra os tarballs publicados:
-
-| versão | `\'` antes de aspa (CRIT) | `LIKE '%' ESCAPE '!'` (CRIT) | CR fecha `--` (HIGH) |
-|---|---|---|---|
-| `0.1.0` | passa | passa | passa |
-| `0.1.7` | passa | recusa | passa |
-| `0.1.8` | recusa | recusa | passa |
-| **`0.1.9`** | **recusa** | **recusa** | **recusa** |
-
-No fluxo do visualizador de banco (`BEGIN READ ONLY` → exec → `ROLLBACK`), `SELECT * FROM t WHERE a = 'x\') AS a; COMMIT; DELETE FROM t; SELECT * FROM (SELECT 1 --'` passava como UM select seguro: o `COMMIT` encerrava a transação read-only e o `DELETE` apagou 7/7 linhas num Postgres 17.5 real. No break-glass, `name = 'x\' OR 1=1 --'` furava o `assertNonTrivialWhere` e apagava 7/7.
 
 ## `@neetru/pii-mask`
 Mascara dados pessoais num result-set antes de exibir na UI staff em produção.
@@ -437,15 +414,15 @@ Tabela de tradução canônica (amostra):
 - **CalVer**: respostas do Core carimbam `X-Neetru-Version: 2026.07.x+<revision>` + `X-Neetru-Sha` (formato ilustrativo — leia o valor real em runtime). SDK loga aviso se versão lida divergir muito do pacote.
 - **Stripe = conta única, BRL apenas** (decisão CEO). Sem Connect, sem multi-moeda. Namespace `checkout` assume isso.
 - **Vocabulário plain PT-BR** na UI staff — API mantém termos técnicos (`tenant`/`workspace`/`entitlement`) por contrato. Não traduzir no SDK client.
-- **MFA TOTP step-up** obrigatório nos destrutivos do CLI (lista acima). Sempre `--dry-run` antes do real.
-- **Agente Linux** — repo `Neetru/neetru-agent-service-vm`. Contrato Core↔agente via message bus Firestore. Binários em `gs://neetru-agent-releases/v<versao>/` (versão corrente por VM via `neetru servers list`; ver header). Self-update pode ser cosmético — confira `binaryHash`, não só o número (`neetru-release-gates`).
+- **MFA TOTP step-up** obrigatório nos destrutivos do CLI (confira em `neetru <comando> --help`). Sempre `--dry-run` antes do real.
+- **Agente Linux** — versão corrente por VM via `neetru servers list` (ver header). Capacidade de VM depende da versão do agente instalada (`neetru-release-gates`).
 
 ## Quando o trigger é ambíguo
 
 | Pedido | Skill ajuda? |
 |---|---|
 | "Como faço X" via CLI | Sim — usar esta skill |
-| Chamada REST direta sem CLI | Não — ver `docs/sistema/ARCHITECTURE.md` ou `src/app/api/` |
+| Chamada REST direta sem CLI | Não — ver a doc do endpoint (`neetru docs list` e `neetru docs get <slug>`) |
 | Operação só no painel staff (`core.neetru.com`) | Parcial — diga isso + sugere `neetru open <produto>` |
 | Script `gcloud` cru | Não — se faltar comando CLI equivalente, abrir issue no roadmap |
 | `@neetru/db-classifier` / `sql-guard` / `pii-mask` | Sim — esta skill cobre |

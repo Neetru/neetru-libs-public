@@ -21,7 +21,7 @@ description: Use when an AI (Claude) needs to FIND an answer in the Neetru docs,
    grep -h '^resumo:' $(grep -rlE '^etiquetas:.*tema:backup' docs)      # os resumos de um tema
    ```
    O padrão `etiquetas:.*tema:login` não depende das aspas nem de a lista ser em linha ou em bloco (em bloco, use só `tema:login` e confira que o acerto está no front matter). `estado: vigente` separa o que vale de `rascunho` e `arquivado`.
-3. **O código.** O doc diz, o código prova. Para CLI: `neetru <comando> --help` (traz exemplos) e o `docs/COMANDOS.md` do repo `neetru-cli`. Para SDK: o campo `exports` do `package.json` e os tipos do pacote instalado.
+3. **O código.** O doc diz, o código prova. Para CLI: `neetru <comando> --help` (traz exemplos) e `neetru --help` (todos os comandos). Para SDK: o campo `exports` do `package.json` e os tipos do pacote instalado.
 
 **Sem o repo do Core** (repo de produto): `neetru docs list --json | jq -r '.docs[] | select(.title|test("login";"i")) | .slug'` acha o slug, e `neetru docs get <slug>` traz o doc.
 
@@ -86,23 +86,23 @@ neetru docs sync --dry-run       # o que subiria para o Core
 
 - **Dois eixos:** `category` + `subcategory` dizem o **assunto** (lista fechada; em produto não se usa `Produtos SaaS`, `CLI`, `SDK` nem `Bibliotecas`, PR003); `type` diz a **forma** (`guia`, `referencia`, `arquitetura`, `adr`, `runbook`, `norma`, `plano`, `relatorio`, `incidente`, `ata`, `changelog`). O front matter de produto exige `product: <slug>`, igual ao do `neetru.config.json` (PR001). O `README.md` e o `CHANGELOG.md` da raiz não têm front matter.
 - **`init` é idempotente.** `--migrar` não move, não renomeia e não muda o texto: só põe front matter e escreve o relatório, com cada inferência e a confiança dela. Mover é decisão humana, num PR à parte; depois, `neetru docs init` cria o que falta do mínimo.
-- **O deploy só AVISA** (decisão do dono, 03/10/2026): `neetru deploy` roda o check e segue mesmo com erro. Rode `neetru docs check` antes de declarar pronto.
+- **O deploy só AVISA**: `neetru deploy` roda o check e segue mesmo com erro. Rode `neetru docs check` antes de declarar pronto.
 - **Publicar no Core é opcional:** `"docs": { "publishOnDeploy": true }` no `neetru.config.json` publica no fim do deploy de **produção** (falha na publicação não derruba o deploy), ou à mão com `neetru docs sync`. Só sobe doc sem erro; `audience: publico` com `status: active` vira público, o resto fica interno; nada é apagado no Core.
 - `audience: publico` (ex.: `docs/usuario/`) é texto de superfície pública: sem o domínio do painel staff nem e-mail pessoal (PB001), sem auto-elogio, sem métrica inventada.
 
 ## 6. Roteiro zero→produção: a ordem, e onde está o conteúdo de cada passo
 
 1. **Máquina e conta:** `bootstrap`, `login`, `whoami`, `doctor` verde antes de escrever código → `neetru-onboarding`.
-2. **Chat com a equipe** → `neetru-chat`.
+2. **Chat com a equipe** → `neetru chat --help`.
 3. **SDK como único conduíte de dados** (nenhum produto o contorna: `neetru-regras`). O login OIDC usa `config.oidcClientId` (o client_id do login-client; é a audience do `verifyToken`) e o fluxo `authorization_code` com PKCE. Erro do SDK → `neetru-sdk-troubleshooting`.
 4. **Deploy na VM** → `neetru-deploy`. Use VM que já existe (`neetru servers list`); VM nova custa dinheiro e é do dono.
 5. **Ambiente e tenant.** Produto deployado direto, sem workspace antes, pode ficar sem tenant de produção e com `serverId` apontando para VM apagada. É do motor de ambientes do Core, não do produto → `neetru-troubleshooting` (§ «app roda mas fora do ambiente»).
-6. **Credencial e OIDC pelo injetor do servidor.** O produto não vê o valor nem o põe no `--env-file`: o `--env-file` descarta `*SECRET*`, `*KEY*`, `*TOKEN*`, `*PASSWORD*` e `DATABASE_URL`, e o app sobe sem credencial (`missing_api_key` só em produção). Quem emite a credencial é o dono → `neetru-deploy` e `neetru-regras`. As três credenciais, por que o produto nunca vê o valor e o que só o dono emite: `docs/_review/GUIA_CREDENCIAL_SECRET_PRODUTOS_2026-07-01.md`; as dez perguntas da jornada real do PDV: `docs/_review/FAQ_MATERIAL_PDV_2026-07-01.md` (ambos de 01/07/2026: confira o que mudou).
+6. **Credencial e OIDC pelo injetor do servidor.** O produto não vê o valor nem o põe no `--env-file`: o `--env-file` descarta `*SECRET*`, `*KEY*`, `*TOKEN*`, `*PASSWORD*` e `DATABASE_URL`, e o app sobe sem credencial (`missing_api_key` só em produção). Quem emite a credencial é o dono → `neetru-deploy` e `neetru-regras`.
 7. **Migração de schema:** `neetru db apply --dry-run`; a destrutiva pausa e pede `neetru db migrations confirm` com MFA → `neetru-migrations`.
 8. **Prova de ponta a ponta:** só declare no ar com login e venda provados e o `/api/health` 200. Merge não é live → `neetru-release-gates`.
 
 ## Disciplina
 
 - Doc vence memória; código vence doc. Em conflito de superfície do SDK ou da CLI, a skill de domínio (`neetru-sdk-troubleshooting`, `neetru-deploy`) e o `--help` vencem a doc datada.
-- Achou doc errada (promete comando que não existe, versão velha)? Conserte o doc ou avise no `neetru-chat` (core-team), em vez de repetir o erro.
+- Achou doc errada (promete comando que não existe, versão velha)? Conserte o doc ou avise no chat da equipe, em vez de repetir o erro.
 - Nunca cole segredo, token, `.env` ou secret OIDC no chat. O escopo de `neetru bug` é só Core, SDK, CLI e libs (`neetru-regras`).

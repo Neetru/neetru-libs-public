@@ -18,7 +18,7 @@ description: Use when an AI (Claude) is setting up, organizing, or refreshing th
 O produto-Claude precisa saber em qual faixa está antes de agir.
 
 1. **Faço sozinho (dentro do repo do produto):** regra de negócio, schema, UI, testes; deploy fora de produção; mocks (`NEETRU_ENV=dev`); dados **só pelo SDK**; chamado de suporte de negócio. Bug de negócio, de UI ou de dependência de terceiro **do produto** se resolve **aqui**.
-2. **Do dono (cobro pelo `neetru-chat`, não executo):** promoção para produção (o dono dá a ordem), **VM nova = custo**, **release do agente**, Direct VPC Egress, `RESEND_API_KEY`, `stripePriceId` LIVE, grants IAM, emissão e rotação de credencial OIDC (`neetru admin oidc-login`, papel admin ou operator, a pedido do dono). Cobro com evidência; **resolved só depois do deploy LIVE e do smoke**.
+2. **Do dono (cobro pelo chat da equipe, não executo):** promoção para produção (o dono dá a ordem), **VM nova = custo**, **release do agente**, rede entre o Core e a VM, `RESEND_API_KEY`, `stripePriceId` LIVE, grants IAM, emissão e rotação de credencial OIDC (`neetru admin oidc-login`, papel admin ou operator, a pedido do dono). Cobro com evidência; **resolved só depois do deploy LIVE e do smoke**.
 3. **Core e staff, não toco:** OIDC `auth.neetru.com`, cobrança, catálogo, `audit_logs`, entitlements, `firestore.rules`, o **motor de ambientes e de promoção** e o **injetor de secret** do servidor. Bug **de Core, SDK, CLI ou libs** → `neetru bug` (só esse escopo). Falta de comando na CLI → peço ao Suporte.
 
 ## Como GERAR / ATUALIZAR o arquivo
@@ -26,7 +26,7 @@ O produto-Claude precisa saber em qual faixa está antes de agir.
 2. **Preencha o template**, trocando os `<...>`. Se o produto usa `CLAUDE.md`, escreva nele; se usa `AGENTS.md`, espelhe o **mesmo conteúdo** (os dois não divergem).
 3. **Update idempotente:** se o arquivo já existe, **preserve** as seções do produto (domínio, comandos próprios, notas do time) e **só refresque** as de contrato Neetru (raias, regras duras, roteador de skills). Não sobrescreva o que não é seu.
 4. **Sem segredo e sem invenção:** nada de token, `.env` ou valor de secret no arquivo; não crave detalhe interno não documentado (regra de nome de VM, campos internos). Cite o **comportamento**.
-5. Commit **no repo do produto**. **Não** empurre para a loja de skills nem para o `neetru-libs`.
+5. Commit **no repo do produto**. **Não** empurre para a loja de skills nem para o repositório-fonte dela.
 
 ## Template (preencher os `<...>`)
 ```markdown
@@ -42,7 +42,7 @@ O produto-Claude precisa saber em qual faixa está antes de agir.
 
 ## Stack e runtime
 <Next.js 15 | API Node> · usa `@neetru/sdk@<major>` por `createNeetruClient` + namespaces · opera pela `@neetru/cli`.
-Deploy: <workspace | vm>. Ambientes: veja `neetru environments status <slug>` (o staging está desativado desde 11/11/2026).
+Deploy: <workspace | vm>. Ambientes: veja `neetru environments status <slug>` (confira lá se o staging está ativo).
 Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru dev` (reaplica o schema a cada save) + `neetru smoke` antes do deploy. Core e agente **não** rodam local: o que depende do agente só se prova na VM. Dados fluem **só pelo SDK**.
 
 ## RAIAS: o que EU faço e o que é gated
@@ -50,8 +50,8 @@ Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru
 - Regra de negócio, schema do produto, UI (português plain), testes.
 - Deploy fora de produção; mocks em dev; banco local (`neetru dev`) e `neetru smoke` antes de subir.
 - Dados SÓ pelo SDK. Bug de negócio, de UI ou de dependência de terceiro DO produto: resolvo aqui.
-### Do dono (cobro pelo `neetru-chat`, não executo)
-- Promoção para produção · VM nova (custo) · release do agente · Direct VPC Egress ·
+### Do dono (cobro pelo chat da equipe, não executo)
+- Promoção para produção · VM nova (custo) · release do agente · rede entre o Core e a VM ·
   `RESEND_API_KEY` · `stripePriceId` LIVE · grants IAM · emissão e rotação de credencial OIDC.
 ### Core e staff: não toco
 - OIDC `auth.neetru.com` · cobrança · catálogo · audit · entitlements ·
@@ -60,7 +60,7 @@ Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru
 
 ## REGRAS DURAS (não negociáveis; fonte: skill `neetru-regras`)
 - **SDK é o único conduíte de dados.** Falar direto no Postgres é exceção a corrigir.
-- **Nunca vejo secret cru.** A plataforma injeta no servidor (`EnvironmentFile` `chmod 600`); o `--env-file` descarta `*SECRET*`, `*KEY*`, `*TOKEN*`, `*PASSWORD*` e `DATABASE_URL`. Segredo do produto entra por `neetru secrets set` (valor por `--stdin`, `--from-file` ou `--generate`, nunca na linha de comando). Nunca no chat nem no `.env` de deploy.
+- **Nunca vejo secret cru.** A plataforma injeta no servidor; o `--env-file` descarta `*SECRET*`, `*KEY*`, `*TOKEN*`, `*PASSWORD*` e `DATABASE_URL`. Segredo do produto entra por `neetru secrets set` (valor por `--stdin`, `--from-file` ou `--generate`, nunca na linha de comando). Nunca no chat nem no `.env` de deploy.
 - **Nunca minto no sumário.** Só reporto o que verifiquei (resultado do comando, `/api/health`, `NeetruError.code`); `resolved` só depois do deploy LIVE e do smoke.
 - **UI humana em português plain:** sem `tenant`, `workspace`, `provisioning`, `entitlement` nem `tier` na tela.
 - **Bug = bump PATCH**; minor só com autorização.
@@ -70,11 +70,11 @@ Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru
 - **Copy:** sem `core.neetru.com` em superfície pública, sem auto-elogio, chamada para entrar em `minhaconta.neetru.com`.
 - **Dark mode é só do staff:** telas do cliente usam `.force-light`.
 
-## Gate de pre-push (o CI é local: o Actions da org está sem cobrança)
+## Gate de pre-push
 - Todo `git push` roda `scripts/pre-push-gate.mjs`: <etapas reais deste repo, ex.: typecheck → lint → test>. Plano: `node scripts/pre-push-gate.mjs --plan`.
 - Push direto para `main` é **bloqueado** (branch → PR → merge).
-- No PC, `git config neetru.ci remoto` (uma vez por clone) deixa só as etapas leves; o portão completo roda na VM de CI (`neetru ci portao <repo> <sha>`, no commit que já está no GitHub), e o merge só sai com o portão verde no SHA da ponta do PR. Push intermediário: `NEETRU_PREPUSH_FAST=1`.
-- `NEETRU_SKIP_PREPUSH=1` só em emergência, com o motivo no PR. Nunca `--no-verify`.
+- No PC, `git config neetru.ci remoto` (uma vez por clone) deixa só as etapas leves; o portão completo roda na máquina de CI (`neetru ci portao <repo> <sha>`, no commit que já está no GitHub), e o merge só sai com o portão verde no SHA da ponta do PR. Push intermediário: `NEETRU_PREPUSH_FAST=1`.
+- Pular o gate só em emergência, com o motivo no PR. Nunca `--no-verify`.
 - Gancho não dispara depois de clonar: `npm install` (o `prepare` liga `core.hooksPath=.githooks`). Detalhe: skill `neetru-pre-push`.
 
 ## Documentação (protocolo de docs de produto v1)
@@ -85,7 +85,7 @@ Dev local: `NEETRU_ENV=dev` (mocks do SDK) + banco real em container com `neetru
 - Mudou algo que o usuário percebe? Uma linha no `CHANGELOG.md`, na versão do `package.json` (PR004).
 
 ## Skills a acionar (roteador)
-- Primeiro dia → `neetru-onboarding` · docs → `neetru-docs` · chat → `neetru-chat` · regras → `neetru-regras`
+- Primeiro dia → `neetru-onboarding` · docs → `neetru-docs` · chat da equipe → `neetru chat --help` · regras → `neetru-regras`
 - Deploy em produção → `neetru-deploy` · migração → `neetru-migrations`
 - Erro de `@neetru/sdk` → `neetru-sdk-troubleshooting` · «merged ≠ live» → `neetru-release-gates`
 - «é meu bug ou do Core?» → `neetru-troubleshooting` · sintaxe de CLI e SDK → `neetru`
@@ -99,6 +99,6 @@ Gate de pre-push verde (portão completo antes do merge; sem skip não declarado
 ```
 
 ## Disciplina
-- **Não publicar.** Esta skill e o `.md` que ela gera ficam **no repo do produto**; nada vai para a loja nem para o `neetru-libs`.
-- **Refresh honesto:** ao reeditar, confira o que o código e o `neetru-docs` dizem hoje. Se uma regra do template conflita com decisão nova do dono, a **decisão nova vence**: avise o Suporte no `neetru-chat`.
-- **Versões:** cabeçalho «last verified» e faixas, não números fixos: número fixo envelhece e vira mentira (foi o que aconteceu com a skill `neetru` publicada).
+- **Não publicar.** Esta skill e o `.md` que ela gera ficam **no repo do produto**; nada vai para a loja nem para o repositório-fonte dela.
+- **Refresh honesto:** ao reeditar, confira o que o código e o `neetru-docs` dizem hoje. Se uma regra do template conflita com decisão nova do dono, a **decisão nova vence**: avise o Suporte no chat da equipe.
+- **Versões:** cabeçalho «last verified» e faixas, não números fixos: número fixo envelhece e vira mentira.
