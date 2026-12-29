@@ -82,3 +82,37 @@ linhas novas. Determinística: mesma entrada → mesma saída.
 Implementado (M0). Suíte vitest cobrindo fail-closed por coluna não
 classificada, fallback genérico de política tipada, todas as políticas,
 pureza e correção de `maskedColumns`.
+
+## `scrubText`: dado pessoal em texto livre
+
+Para mensagem de erro, pilha de chamadas e linha de log, onde não existe coluna para classificar.
+
+```ts
+import { scrubText } from '@neetru/pii-mask';
+
+scrubText('Conta ana@exemplo.com, CPF 529.982.247-25, não existe');
+// 'Conta [email], CPF [cpf], não existe'
+```
+
+| Tira | Vira |
+|---|---|
+| e-mail | `[email]` |
+| CPF e CNPJ (inclusive o CNPJ com letras) | `[cpf]`, `[cnpj]` |
+| telefone do Brasil, com e sem DDI, e de outro país com `+` | `[phone]` |
+| número de cartão | `[card]` |
+| chave de acesso de nota e outro número com 20 dígitos ou mais | `[number]` |
+| IPv4 e IPv6 | `[ip]` |
+| JWT, `Bearer` e chaves de API | `[jwt]`, `Bearer [redacted]`, `nrt_[redacted]` |
+| usuário e senha dentro de um endereço | `[credentials]` |
+| o que vem depois de `?` num endereço | `?[query]` |
+
+**Fica como está:** UUID, id de documento, hash, data e hora, versão, posição no arquivo (`:12:345`) e valor em reais.
+
+**Limites:**
+- Só acha o que tem forma. Nome e endereço escritos numa frase não são achados.
+- Limpe **antes** de cortar o texto: meio e-mail passa.
+- Na dúvida, tira. Um número qualquer de 11 dígitos sai como CPF ou telefone.
+
+**Contrato:** rodar duas vezes dá o mesmo texto, e o tempo cresce em linha reta com o tamanho. Os casos ficam em
+`vectors/scrub-text.json` (`@neetru/pii-mask/vectors/scrub-text.json`), que serve de prova também para quem porta a
+função para outra linguagem: os padrões são todos aceitos pelo RE2.

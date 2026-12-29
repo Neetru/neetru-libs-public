@@ -13,4 +13,5 @@
  */
 
 export { maskResultSet } from './mask.js';
+export { scrubText } from './scrub-text.js';
 export type { MaskPolicy, MaskOptions, MaskedResultSet } from './types.js';
