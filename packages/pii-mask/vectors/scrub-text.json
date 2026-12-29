@@ -512,6 +512,30 @@
       "output": "Tem certeza?Sim"
     },
     {
+      "type": "phone",
+      "name": "mobile with a single dot",
+      "input": "ligar 11.987654321 hoje",
+      "output": "ligar [phone] hoje"
+    },
+    {
+      "type": "phone",
+      "name": "landline with a single dot",
+      "input": "ligar 11.34567890 hoje",
+      "output": "ligar [phone] hoje"
+    },
+    {
+      "type": "kept",
+      "name": "measure with 9 decimals that is no phone",
+      "input": "levou 10.987654321 ms",
+      "output": "levou 10.987654321 ms"
+    },
+    {
+      "type": "kept",
+      "name": "measure of two digits with many decimals",
+      "input": "levou 57.9125591680001 ms",
+      "output": "levou 57.9125591680001 ms"
+    },
+    {
       "type": "kept",
       "name": "decimals of a measure",
       "input": "levou 1532.3000000000002 ms",

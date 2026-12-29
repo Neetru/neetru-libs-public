@@ -59,6 +59,8 @@ const INTERNATIONAL_PHONE = /^\+\d(?:[ ().-]{0,3}\d){7,14}/;
 const YEARS = /^(?:19|20)\d{2}-(?:19|20)\d{2}$/;
 const TIMESTAMP = /^20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/;
 const DECIMAL = /^\d+\.\d+$/;
+/** `11.987654321`: a measure almost never stops at 8 or 9 decimals, and a phone always does. */
+const PHONE_WITH_ONE_DOT = /^[1-9][1-9]\.(?:9\d{8}|[2-5]\d{7})$/;
 const NUMBER_START = /[+\d]/g;
 
 const isDigit = (char: string): boolean => char >= '0' && char <= '9' && char.length === 1;
@@ -193,7 +195,8 @@ function numberAt(text: string, at: number): FoundNumber {
   if (starts) {
     for (const [pattern, replacement] of PUNCTUATED) {
       const found = pattern.exec(window)?.[0];
-      if (found === undefined || found.length <= run.length || DECIMAL.test(found)) continue;
+      if (found === undefined || found.length <= run.length) continue;
+      if (DECIMAL.test(found) && !PHONE_WITH_ONE_DOT.test(found)) continue;
       const end = at + found.length;
       if (!isDigit(text[end] ?? '') && !isDateAndTime(found)) return { replacement, end };
     }
