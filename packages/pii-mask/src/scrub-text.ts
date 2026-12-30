@@ -16,16 +16,17 @@ const SPACE = ' \\t\\r\\n';
 
 const BEARER = new RegExp(`\\b(Bearer)[${SPACE}]+[A-Za-z0-9._~+/=-]+`, 'gi');
 /** User and password in base64, which has a capital, a digit or a `=`: `basic authentication` does not. */
-const BASIC = new RegExp(`\\b(Basic)[${SPACE}]+([A-Za-z0-9+/]{4,}={0,2})`, 'gi');
+const BASIC = new RegExp(`\\b(Basic)[${SPACE}]+([A-Za-z0-9+/_-]{4,}={0,2})`, 'gi');
 const SECRET_KEY = /(n(?:rt|pk)_|[sr]k_(?:live|test)_|whsec_|APP_USR-)[A-Za-z0-9_-]{4,}/gi;
 /** Base64 of `{"`: a JWT, whole or cut in the middle, and any other JSON sent as a token. */
 const JSON_TOKEN = /eyJ[A-Za-z0-9_.+/=-]{7,}/g;
-/** A database password often has raw `/` and `?`, so this one goes up to the last `@`. */
-const DATABASE_LOGIN = new RegExp(
-  `((?:postgres(?:ql)?|mysql|mariadb|rediss?|mongodb(?:\\+srv)?|amqps?)://)[^${SPACE}"<>\`]{0,500}@`,
+/** The password of a database or of a mail server often has raw `/` and `?`, so this one goes up to the last `@`. */
+const SERVER_LOGIN = new RegExp(
+  `((?:postgres(?:ql)?|mysql|mariadb|rediss?|mongodb(?:\\+srv)?|amqps?|smtps?|imaps?|s?ftps?)://)[^${SPACE}"<>\`]{0,500}@`,
   'gi',
 );
-const URL_LOGIN = new RegExp(`((?:https?|smtps?|imaps?|s?ftps?)://)[^${SPACE}"<>\`/?#@]{0,300}@`, 'gi');
+/** A page can have an `@` in its path. */
+const PAGE_LOGIN = new RegExp(`(https?://)[^${SPACE}"<>\`/?#]{0,300}@`, 'gi');
 const QUERY = new RegExp(`\\?[^${SPACE}"<>\`]+`, 'g');
 const FRAGMENT = new RegExp(`#[^${SPACE}"<>\`?#=]{0,200}=[^${SPACE}"<>\`]*`, 'g');
 /** What comes after a query and is not part of it: the position in the file and the punctuation. */
@@ -76,17 +77,19 @@ const isDigit = (char: string): boolean => char >= '0' && char <= '9' && char.le
 const isLetter = (char: string): boolean => /^[A-Za-z]$/.test(char);
 const isAlphanumeric = (char: string): boolean => isDigit(char) || isLetter(char);
 
-/** None of 400 thousand mixed texts needed more; the ceiling keeps the time linear on a hostile one. */
+/** None of 400 thousand mixed texts needed more than two; the ceiling keeps the time linear on a hostile one. */
 const MAX_PASSES = 4;
+const DIGITS = /\d+/g;
 
 export function scrubText(text: string): string {
   let current = text;
   for (let pass = 0; pass < MAX_PASSES; pass += 1) {
     const next = scrubOnce(current);
-    if (next === current) break;
+    if (next === current) return current;
     current = next;
   }
-  return current;
+  // Fail-closed: whoever wrote a text that never settles does not choose what is left in it.
+  return current.replace(DIGITS, '[number]');
 }
 
 function scrubOnce(text: string): string {
@@ -95,8 +98,8 @@ function scrubOnce(text: string): string {
     .replace(BASIC, (match, word: string, value: string) => (/[A-Z0-9=]/.test(value) ? `${word} [redacted]` : match))
     .replace(SECRET_KEY, '$1[redacted]')
     .replace(JSON_TOKEN, '[jwt]')
-    .replace(DATABASE_LOGIN, '$1[credentials]@')
-    .replace(URL_LOGIN, '$1[credentials]@')
+    .replace(SERVER_LOGIN, '$1[credentials]@')
+    .replace(PAGE_LOGIN, '$1[credentials]@')
     .replace(QUERY, scrubQuery)
     .replace(FRAGMENT, (match) => `#[query]${afterQuery(match)}`)
     .replace(EMAIL, (match, domain: string, offset: number, whole: string) =>
@@ -171,13 +174,15 @@ function scrubDigits(original: string): string {
   const text = original.replace(SPECIAL_SPACE, ' ').replace(SPECIAL_DASH, '-');
   const out: string[] = [];
   let copied = 0;
+  // What went out is already a placeholder to whoever comes next: a chain of numbers goes out in one pass.
+  const before = (index: number): string => (index < copied ? ']' : (text[index] ?? ''));
   NUMBER_START.lastIndex = 0;
   for (let start = NUMBER_START.exec(text); start; start = NUMBER_START.exec(text)) {
     const at = start.index;
-    const number = start[0] === '+' ? internationalPhone(text, at) : numberAt(text, at);
+    const number = start[0] === '+' ? internationalPhone(text, at) : numberAt(text, at, before);
     if (number.replacement !== null) {
       // `(11) 98765-4321`: the opening bracket goes out with the number.
-      const opened = text[at - 1] === '(' && text.slice(at, number.end).includes(')');
+      const opened = before(at - 1) === '(' && text.slice(at, number.end).includes(')');
       out.push(original.slice(copied, opened ? at - 1 : at), number.replacement);
       copied = number.end;
     }
@@ -205,18 +210,21 @@ function internationalPhone(text: string, at: number): FoundNumber {
     : justThePlus;
 }
 
-function numberAt(text: string, at: number): FoundNumber {
+/** The character at a position before the number, in the text as it goes out. Empty before the first one. */
+type Before = (index: number) => string;
+
+function numberAt(text: string, at: number, before: Before): FoundNumber {
   const run = readDigits(text, at);
   const runEnd = at + run.length;
 
   // The decimals of `1532.3000000000002`, or the middle of a version with many parts.
-  const isFraction = text[at - 1] === '.' && isDigit(text[at - 2] ?? '');
+  const isFraction = before(at - 1) === '.' && isDigit(before(at - 2));
 
   const window = text.slice(at, at + 40);
   const ip = isFraction ? undefined : IPV4.exec(window)?.[0];
-  if (ip !== undefined && isIpv4(ip, text, at)) return { replacement: '[ip]', end: at + ip.length };
+  if (ip !== undefined && isIpv4(ip, text, at, before)) return { replacement: '[ip]', end: at + ip.length };
 
-  const starts = startsWord(text, at);
+  const starts = startsWord(at, before);
   if (starts) {
     for (const [pattern, replacement] of PUNCTUATED) {
       const found = pattern.exec(window)?.[0];
@@ -243,10 +251,10 @@ function readDigits(text: string, at: number): string {
 }
 
 /** Nothing before the number, or only a label glued to it, as in `cpf52998224725`. */
-function startsWord(text: string, at: number): boolean {
-  let before = at - 1;
-  while (at - before <= 20 && isLetter(text[before] ?? '')) before -= 1;
-  return !isAlphanumeric(text[before] ?? '');
+function startsWord(at: number, before: Before): boolean {
+  let start = at - 1;
+  while (at - start <= 20 && isLetter(before(start))) start -= 1;
+  return !isAlphanumeric(before(start));
 }
 
 /** Nothing after the number, or only a unit or a word glued to it. */
@@ -262,12 +270,12 @@ function isDateAndTime(found: string): boolean {
   return TIMESTAMP.test(digits) && !hasCnpjCheckDigits(digits);
 }
 
-function isIpv4(ip: string, text: string, at: number): boolean {
+function isIpv4(ip: string, text: string, at: number, before: Before): boolean {
   const parts = ip.split('.');
   if (parts.some((part) => Number(part) > 255)) return false;
   // `Chrome/131.0.0.0` is a browser version, and no computer has an address that ends like that.
   if (parts.slice(1).every((part) => part === '0')) return false;
-  const previous = text[at - 1] ?? '';
+  const previous = before(at - 1);
   const end = at + ip.length;
   const goesOn = isDigit(text[end] ?? '') || (text[end] === '.' && isDigit(text[end + 1] ?? ''));
   return !goesOn && previous !== 'v' && previous !== 'V';

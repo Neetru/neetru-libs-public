@@ -720,6 +720,48 @@
       "name": "special characters of a sentence",
       "input": "levou\u00a05\u00a0s \u2014 tudo certo \u2013 fim",
       "output": "levou\u00a05\u00a0s \u2014 tudo certo \u2013 fim"
+    },
+    {
+      "type": "login in a URL",
+      "name": "with an e-mail as the user of a mail server",
+      "input": "smtps://ana@exemplo.com:segredo@smtp.exemplo.com:465",
+      "output": "smtps://[credentials]@smtp.exemplo.com:465"
+    },
+    {
+      "type": "login in a URL",
+      "name": "with an e-mail as the user of a page",
+      "input": "https://ana@exemplo.com:segredo@api.exemplo.com/v1",
+      "output": "https://[credentials]@api.exemplo.com/v1"
+    },
+    {
+      "type": "login in a URL",
+      "name": "with every symbol in the password",
+      "input": "ftp://loja:se/gr?e#d@o$1!@ftp.exemplo.com/fotos",
+      "output": "ftp://[credentials]@ftp.exemplo.com/fotos"
+    },
+    {
+      "type": "bearer",
+      "name": "basic login in base64 for URLs",
+      "input": "Authorization: Basic YW5hOn_-M3NuaA==",
+      "output": "Authorization: Basic [redacted]"
+    },
+    {
+      "type": "many",
+      "name": "numbers of people chained by a letter",
+      "input": "529.982.247-25a529.982.247-25b529.982.247-25c529.982.247-25d529.982.247-25e529.982.247-25",
+      "output": "[cpf]a[cpf]b[cpf]c[cpf]d[cpf]e[cpf]"
+    },
+    {
+      "type": "kept",
+      "name": "a page with an at sign in the path",
+      "input": "https://exemplo.com/@loja/pacote@latest",
+      "output": "https://exemplo.com/@loja/pacote@latest"
+    },
+    {
+      "type": "kept",
+      "name": "basic and a word with a dash",
+      "input": "basic read-only access",
+      "output": "basic read-only access"
     }
   ]
 }

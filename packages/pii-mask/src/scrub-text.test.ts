@@ -52,6 +52,13 @@ describe('scrubText', () => {
     expect(changed).toEqual([]);
   });
 
+  // Each address only shows up after the one to its right goes out: the text would need a pass for each.
+  it('leaves no digit in a text made to need more passes than there are', () => {
+    const once = scrubText('9.2001:db8::1'.repeat(40));
+    expect(once).not.toMatch(/\d/);
+    expect(scrubText(once)).toBe(once);
+  });
+
   it('covers every type of the telemetry plan, and what has to stay', () => {
     const types = new Set(cases.map((one) => one.type));
     const planned = ['email', 'cpf', 'cnpj', 'phone', 'jwt', 'bearer', 'query', 'ipv4', 'ipv6', 'card', 'kept'];
