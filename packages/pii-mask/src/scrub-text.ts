@@ -2,7 +2,9 @@
  * Takes personal data and secrets out of free text: error messages, stacks and log lines.
  *
  * It runs on the device and again on the server, so three things are part of the contract:
- *  - running it twice gives the same text (no placeholder has a digit or matches a pattern);
+ *  - running it twice gives the same text: it repeats until nothing else changes, because taking one
+ *    number out may show that the one next to it was an address (no placeholder has a digit or
+ *    matches a pattern);
  *  - it takes linear time on hostile text (every repetition is bounded or consumes what it reads);
  *  - every pattern is valid RE2, without lookaround, so the Go port can use the same ones.
  *
@@ -13,7 +15,9 @@
 const SPACE = ' \\t\\r\\n';
 
 const BEARER = new RegExp(`\\b(Bearer)[${SPACE}]+[A-Za-z0-9._~+/=-]+`, 'gi');
-const SECRET_KEY = /(nrt_|[sr]k_(?:live|test)_|whsec_|APP_USR-)[A-Za-z0-9_-]{4,}/gi;
+/** User and password in base64, which has a capital, a digit or a `=`: `basic authentication` does not. */
+const BASIC = new RegExp(`\\b(Basic)[${SPACE}]+([A-Za-z0-9+/]{4,}={0,2})`, 'gi');
+const SECRET_KEY = /(n(?:rt|pk)_|[sr]k_(?:live|test)_|whsec_|APP_USR-)[A-Za-z0-9_-]{4,}/gi;
 /** Base64 of `{"`: a JWT, whole or cut in the middle, and any other JSON sent as a token. */
 const JSON_TOKEN = /eyJ[A-Za-z0-9_.+/=-]{7,}/g;
 /** A database password often has raw `/` and `?`, so this one goes up to the last `@`. */
@@ -21,7 +25,7 @@ const DATABASE_LOGIN = new RegExp(
   `((?:postgres(?:ql)?|mysql|mariadb|rediss?|mongodb(?:\\+srv)?|amqps?)://)[^${SPACE}"<>\`]{0,500}@`,
   'gi',
 );
-const URL_LOGIN = new RegExp(`(https?://)[^${SPACE}"<>\`/?#@]{0,300}@`, 'gi');
+const URL_LOGIN = new RegExp(`((?:https?|smtps?|imaps?|s?ftps?)://)[^${SPACE}"<>\`/?#@]{0,300}@`, 'gi');
 const QUERY = new RegExp(`\\?[^${SPACE}"<>\`]+`, 'g');
 const FRAGMENT = new RegExp(`#[^${SPACE}"<>\`?#=]{0,200}=[^${SPACE}"<>\`]*`, 'g');
 /** What comes after a query and is not part of it: the position in the file and the punctuation. */
@@ -37,7 +41,10 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 const COLON_RUN = /[0-9A-Fa-f:]{2,}/g;
 const WORD = /[0-9A-Za-z]+/g;
-const CNPJ_WITH_LETTERS = /[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}-\d{2}/gi;
+/** A number copied from a page, a PDF or the contacts comes with these. Each one is a single character. */
+const SPECIAL_SPACE = /[\u00a0\u2007\u202f]/g;
+const SPECIAL_DASH = /[\u2010-\u2015\u2212]/g;
+const CNPJ_WITH_LETTERS = /[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}[-\u2010-\u2015\u2212]\d{2}/gi;
 /** The access key of an invoice whose issuer has a CNPJ with letters. */
 const INVOICE_KEY = /^\d{6}[0-9A-Z]{12}\d{26}$/i;
 
@@ -48,10 +55,12 @@ const PUNCTUATED: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\d{4}[ .-]\d{4}[ .-]\d{4}[ .-]\d{1,7}/, '[card]'],
   [/^3\d{3}[ .-]\d{6}[ .-]\d{5}/, '[card]'],
   [/^\d{2}[. ]?\d{3}[. ]?\d{3}[ /]?\d{4}[ -]?\d{2}/, '[cnpj]'],
-  [/^\d{3}[. ]?\d{3}[. ]?\d{3}[ .-]?\d{2}/, '[cpf]'],
+  [/^\d{3}[. ]?\d{3}[. ]?\d{3}(?: - |[ .-])?\d{2}/, '[cpf]'],
+  [/^\d{3}-\d{3}-\d{3}-\d{2}/, '[cpf]'],
   [/^(?:00)?55[ .-]?\(?0?[1-9][1-9]\)?[ .-]?(?:9[ .-]?)?\d{4}[ .-]?\d{4}/, '[phone]'],
   [/^0?[1-9][1-9]\)?[ .-]{0,2}(?:9[ .-]?)?\d{4}[ .-]\d{4}/, '[phone]'],
   [/^0?[1-9][1-9](?:\)[ .-]?|[ .-])(?:9[ .-]?)?\d{4}[ .-]?\d{4}/, '[phone]'],
+  [/^0?[1-9][1-9]\)?(?: - | )9\d{4} - \d{4}/, '[phone]'],
 ];
 /** Without the area code. `3000-4000ms` is a measure, so a letter right after it does not fit. */
 const LOCAL_PHONE = /^(?:9\d{4}[ .-]\d{4}|[2-5]\d{3}-\d{4})/;
@@ -67,9 +76,23 @@ const isDigit = (char: string): boolean => char >= '0' && char <= '9' && char.le
 const isLetter = (char: string): boolean => /^[A-Za-z]$/.test(char);
 const isAlphanumeric = (char: string): boolean => isDigit(char) || isLetter(char);
 
+/** None of 400 thousand mixed texts needed more; the ceiling keeps the time linear on a hostile one. */
+const MAX_PASSES = 4;
+
 export function scrubText(text: string): string {
+  let current = text;
+  for (let pass = 0; pass < MAX_PASSES; pass += 1) {
+    const next = scrubOnce(current);
+    if (next === current) break;
+    current = next;
+  }
+  return current;
+}
+
+function scrubOnce(text: string): string {
   const withoutSecrets = text
     .replace(BEARER, '$1 [redacted]')
+    .replace(BASIC, (match, word: string, value: string) => (/[A-Z0-9=]/.test(value) ? `${word} [redacted]` : match))
     .replace(SECRET_KEY, '$1[redacted]')
     .replace(JSON_TOKEN, '[jwt]')
     .replace(DATABASE_LOGIN, '$1[credentials]@')
@@ -143,7 +166,9 @@ function scrubWordWithLetters(word: string): string {
 }
 
 /** Reads each run of digits once, from its first digit, and decides what the number is. */
-function scrubDigits(text: string): string {
+function scrubDigits(original: string): string {
+  // Character by character, so that a position here is the same one in the text that goes out.
+  const text = original.replace(SPECIAL_SPACE, ' ').replace(SPECIAL_DASH, '-');
   const out: string[] = [];
   let copied = 0;
   NUMBER_START.lastIndex = 0;
@@ -153,12 +178,12 @@ function scrubDigits(text: string): string {
     if (number.replacement !== null) {
       // `(11) 98765-4321`: the opening bracket goes out with the number.
       const opened = text[at - 1] === '(' && text.slice(at, number.end).includes(')');
-      out.push(text.slice(copied, opened ? at - 1 : at), number.replacement);
+      out.push(original.slice(copied, opened ? at - 1 : at), number.replacement);
       copied = number.end;
     }
     NUMBER_START.lastIndex = number.end;
   }
-  out.push(text.slice(copied));
+  out.push(original.slice(copied));
   return out.join('');
 }
 

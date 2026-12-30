@@ -29,6 +29,29 @@ describe('scrubText', () => {
     expect(scrubText(output)).toBe(output);
   });
 
+  // Numbers of people glued to each other in every order: what one pass takes out changes what is beside it.
+  it('gives the same text when it runs again, in twenty thousand mixed texts', () => {
+    const pieces = [
+      '529.982.247-25', '11987654321', '(11) 98765-4321', '11222333000181', '12.ABC.345/01DE-35',
+      '2001:db8::1', '203.0.113.9', '4111 1111 1111 1111', 'ana@exemplo.com', 'Bearer abc.def', '20261229',
+      '1.5', 'a1', '::', '+351 912 345 678', '3402-2000', '?q=1', '9',
+    ];
+    const between = ['', ' ', ':', '.', '-', '/', ',', '(', ')', '+', '\u00a0', '\u2011', '#', '='];
+    let seed = 20_261_230;
+    const next = (size: number): number => {
+      seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
+      return Math.floor((seed / 2 ** 32) * size);
+    };
+    const changed: string[] = [];
+    for (let i = 0; i < 20_000; i += 1) {
+      let text = '';
+      for (let j = 0; j < 5; j += 1) text += `${pieces[next(pieces.length)]}${between[next(between.length)]}`;
+      const once = scrubText(text);
+      if (scrubText(once) !== once) changed.push(text);
+    }
+    expect(changed).toEqual([]);
+  });
+
   it('covers every type of the telemetry plan, and what has to stay', () => {
     const types = new Set(cases.map((one) => one.type));
     const planned = ['email', 'cpf', 'cnpj', 'phone', 'jwt', 'bearer', 'query', 'ipv4', 'ipv6', 'card', 'kept'];

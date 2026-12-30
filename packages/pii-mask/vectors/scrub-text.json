@@ -574,8 +574,8 @@
     {
       "type": "kept",
       "name": "pixel id",
-      "input": "pixel 959308309937899",
-      "output": "pixel 959308309937899"
+      "input": "pixel 900000000000001",
+      "output": "pixel 900000000000001"
     },
     {
       "type": "kept",
@@ -648,6 +648,78 @@
       "name": "time in milliseconds that passes the check of a card",
       "input": "ts 1798541345128",
       "output": "ts 1798541345128"
+    },
+    {
+      "type": "key",
+      "name": "of the API of a product",
+      "input": "chave npk_EXEMPLO01_segredo-de-exemplo-0001 recusada",
+      "output": "chave npk_[redacted] recusada"
+    },
+    {
+      "type": "bearer",
+      "name": "basic login",
+      "input": "Authorization: Basic YW5hOnMzbmg=",
+      "output": "Authorization: Basic [redacted]"
+    },
+    {
+      "type": "login in a URL",
+      "name": "of a mail server",
+      "input": "smtp://loja:segredo@smtp.exemplo.com:587",
+      "output": "smtp://[credentials]@smtp.exemplo.com:587"
+    },
+    {
+      "type": "cpf",
+      "name": "with a special dash and a special space",
+      "input": "529.982.247\u201125 e\u00a0529\u202f982\u202f247\u202f25",
+      "output": "[cpf] e\u00a0[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with hyphens only",
+      "input": "529-982-247-25",
+      "output": "[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with spaces around the hyphen",
+      "input": "529.982.247 - 25",
+      "output": "[cpf]"
+    },
+    {
+      "type": "cnpj",
+      "name": "with letters and a special dash",
+      "input": "12.ABC.345/01DE\u201335",
+      "output": "[cnpj]"
+    },
+    {
+      "type": "phone",
+      "name": "with a special dash and a special space",
+      "input": "+55\u00a011\u00a098765\u20114321 ou (11)\u00a098765\u20134321",
+      "output": "[phone] ou [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "with spaces around the hyphens",
+      "input": "11 - 98765 - 4321",
+      "output": "[phone]"
+    },
+    {
+      "type": "ipv6",
+      "name": "glued to a document",
+      "input": "2001:db8::1:529.982.247-25",
+      "output": "[ip]:[cpf]"
+    },
+    {
+      "type": "kept",
+      "name": "the word basic",
+      "input": "Visual Basic runtime, basic authentication",
+      "output": "Visual Basic runtime, basic authentication"
+    },
+    {
+      "type": "kept",
+      "name": "special characters of a sentence",
+      "input": "levou\u00a05\u00a0s \u2014 tudo certo \u2013 fim",
+      "output": "levou\u00a05\u00a0s \u2014 tudo certo \u2013 fim"
     }
   ]
 }

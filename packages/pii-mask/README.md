@@ -102,7 +102,7 @@ scrubText('Conta ana@exemplo.com, CPF 529.982.247-25, não existe');
 | número de cartão | `[card]` |
 | chave de acesso de nota e outro número com 20 dígitos ou mais | `[number]` |
 | IPv4 e IPv6 | `[ip]` |
-| JWT, `Bearer` e chaves de API | `[jwt]`, `Bearer [redacted]`, `nrt_[redacted]` |
+| JWT, `Bearer`, `Basic` e chaves de API | `[jwt]`, `Bearer [redacted]`, `nrt_[redacted]` |
 | usuário e senha dentro de um endereço | `[credentials]` |
 | o que vem depois de `?` num endereço | `?[query]` |
 
@@ -111,8 +111,10 @@ scrubText('Conta ana@exemplo.com, CPF 529.982.247-25, não existe');
 **Limites:**
 - Só acha o que tem forma. Nome e endereço escritos numa frase não são achados.
 - Limpe **antes** de cortar o texto: meio e-mail passa.
-- Na dúvida, tira. Um número qualquer de 11 dígitos sai como CPF ou telefone.
+- Na dúvida, tira. Um número qualquer de 11 dígitos sai como CPF ou telefone, e `98765.4321` sai como telefone.
+- Depois de `?`, tira o que tem `=` ou 20 caracteres ou mais. Um código curto sozinho (`/entrar?K7QW2M`) fica, e um
+  código no caminho (`/convites/…`) também: não mande o endereço da página num texto.
 
-**Contrato:** rodar duas vezes dá o mesmo texto, e o tempo cresce em linha reta com o tamanho. Os casos ficam em
+**Contrato:** rodar duas vezes dá o mesmo texto (a função repete até nada mudar, no máximo 4 vezes), e o tempo cresce em linha reta com o tamanho. Os casos ficam em
 `vectors/scrub-text.json` (`@neetru/pii-mask/vectors/scrub-text.json`), que serve de prova também para quem porta a
 função para outra linguagem: os padrões são todos aceitos pelo RE2.
