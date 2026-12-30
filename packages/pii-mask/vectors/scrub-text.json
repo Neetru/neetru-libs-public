@@ -1,0 +1,767 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "type": "email",
+      "name": "plain",
+      "input": "Conta joao.silva+loja@exemplo.com.br não existe",
+      "output": "Conta [email] não existe"
+    },
+    {
+      "type": "email",
+      "name": "with accents",
+      "input": "josé@padaria-são-joão.com.br falhou",
+      "output": "[email] falhou"
+    },
+    {
+      "type": "email",
+      "name": "percent-encoded in a path",
+      "input": "GET /clientes/maria%40exemplo.com 404",
+      "output": "GET /clientes/[email] 404"
+    },
+    {
+      "type": "email",
+      "name": "two in a list",
+      "input": "para: a@exemplo.com, b@exemplo.com.",
+      "output": "para: [email], [email]."
+    },
+    {
+      "type": "email",
+      "name": "inside JSON",
+      "input": "{\"email\":\"ana@exemplo.com\",\"ok\":false}",
+      "output": "{\"email\":\"[email]\",\"ok\":false}"
+    },
+    {
+      "type": "cpf",
+      "name": "with punctuation",
+      "input": "CPF 529.982.247-25 inválido",
+      "output": "CPF [cpf] inválido"
+    },
+    {
+      "type": "cpf",
+      "name": "only digits",
+      "input": "cpf=52998224725",
+      "output": "cpf=[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with spaces",
+      "input": "CPF 529 982 247 25",
+      "output": "CPF [cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with the hyphen only",
+      "input": "529982247-25",
+      "output": "[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "wrong check digits still go out",
+      "input": "CPF 111.222.333-00 e 11122233300",
+      "output": "CPF [cpf] e [cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "glued to its label",
+      "input": "cpf52998224725",
+      "output": "cpf[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "in a word, by its check digits",
+      "input": "id_a1b52998224725c",
+      "output": "id_a1b[cpf]c"
+    },
+    {
+      "type": "cpf",
+      "name": "after a list number",
+      "input": "1.529.982.247-25",
+      "output": "1.[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with part of the punctuation",
+      "input": "529.982247-25 ou 529982.247-25",
+      "output": "[cpf] ou [cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "followed by a word",
+      "input": "529.982.247-25Ana e 52998224725Ana",
+      "output": "[cpf]Ana e [cpf]Ana"
+    },
+    {
+      "type": "cnpj",
+      "name": "with punctuation",
+      "input": "CNPJ 11.222.333/0001-81 já cadastrado",
+      "output": "CNPJ [cnpj] já cadastrado"
+    },
+    {
+      "type": "cnpj",
+      "name": "only digits",
+      "input": "cnpj 11222333000181",
+      "output": "cnpj [cnpj]"
+    },
+    {
+      "type": "cnpj",
+      "name": "with spaces",
+      "input": "11 222 333 0001 81",
+      "output": "[cnpj]"
+    },
+    {
+      "type": "cnpj",
+      "name": "wrong check digits still go out",
+      "input": "11222333000199",
+      "output": "[cnpj]"
+    },
+    {
+      "type": "cnpj",
+      "name": "with letters and punctuation",
+      "input": "CNPJ 12.ABC.345/01DE-35",
+      "output": "CNPJ [cnpj]"
+    },
+    {
+      "type": "cnpj",
+      "name": "with letters, no punctuation",
+      "input": "emitente 12ABC34501DE35.",
+      "output": "emitente [cnpj]."
+    },
+    {
+      "type": "cnpj",
+      "name": "with letters in lower case",
+      "input": "12abc34501de35",
+      "output": "[cnpj]"
+    },
+    {
+      "type": "cnpj",
+      "name": "with part of the punctuation",
+      "input": "112223330001-81 ou 11222333/0001-81",
+      "output": "[cnpj] ou [cnpj]"
+    },
+    {
+      "type": "cnpj",
+      "name": "in a word, by its check digits",
+      "input": "x1y11222333000181z",
+      "output": "x1y[cnpj]z"
+    },
+    {
+      "type": "phone",
+      "name": "mobile with area code",
+      "input": "Ligue (11) 98765-4321",
+      "output": "Ligue [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "mobile, only digits",
+      "input": "telefone 11987654321",
+      "output": "telefone [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "landline, only digits",
+      "input": "telefone 1434022000",
+      "output": "telefone [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "landline with punctuation",
+      "input": "(14) 3402-2000",
+      "output": "[phone]"
+    },
+    {
+      "type": "phone",
+      "name": "with the country code",
+      "input": "+55 (11) 98765-4321",
+      "output": "[phone]"
+    },
+    {
+      "type": "phone",
+      "name": "with the country code, only digits",
+      "input": "wa.me/5511987654321",
+      "output": "wa.me/[phone]"
+    },
+    {
+      "type": "phone",
+      "name": "with the zero of the long distance call",
+      "input": "011 98765-4321 ou 011987654321",
+      "output": "[phone] ou [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "with spaces",
+      "input": "11 9 8765 4321",
+      "output": "[phone]"
+    },
+    {
+      "type": "phone",
+      "name": "without the area code",
+      "input": "98765-4321 ou 3402-2000",
+      "output": "[phone] ou [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "from another country",
+      "input": "+1 415 555 2671",
+      "output": "[phone]"
+    },
+    {
+      "type": "phone",
+      "name": "from another country, followed by a number",
+      "input": "+351 912 345 678 20245 vezes",
+      "output": "[phone] 20245 vezes"
+    },
+    {
+      "type": "phone",
+      "name": "glued to its label",
+      "input": "fone11987654321",
+      "output": "fone[phone]"
+    },
+    {
+      "type": "phone",
+      "name": "followed by a word",
+      "input": "11987654321Ana",
+      "output": "[phone]Ana"
+    },
+    {
+      "type": "jwt",
+      "name": "whole",
+      "input": "sessão eyJhbGciOiJub25lIn0.eyJzdWIiOiJ4In0.c2ln inválida",
+      "output": "sessão [jwt] inválida"
+    },
+    {
+      "type": "jwt",
+      "name": "cut in the middle",
+      "input": "token eyJhbGciOiJub25lIn0.eyJzdWIi",
+      "output": "token [jwt]"
+    },
+    {
+      "type": "bearer",
+      "name": "authorization header",
+      "input": "authorization: Bearer abc.DEF-123_456~+/=",
+      "output": "authorization: Bearer [redacted]"
+    },
+    {
+      "type": "bearer",
+      "name": "with a JWT",
+      "input": "bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ4In0.c2ln",
+      "output": "bearer [redacted]"
+    },
+    {
+      "type": "key",
+      "name": "of the Neetru API",
+      "input": "chave nrt_EXEMPLO_0001 recusada",
+      "output": "chave nrt_[redacted] recusada"
+    },
+    {
+      "type": "key",
+      "name": "of the payment gateways",
+      "input": "sk_live_EXEMPLO1, whsec_EXEMPLO1 e APP_USR-EXEMPLO-1",
+      "output": "sk_live_[redacted], whsec_[redacted] e APP_USR-[redacted]"
+    },
+    {
+      "type": "login in a URL",
+      "name": "of a database",
+      "input": "postgres://loja:s3nh@/x?1@db.exemplo.com:5432/loja",
+      "output": "postgres://[credentials]@db.exemplo.com:5432/loja"
+    },
+    {
+      "type": "login in a URL",
+      "name": "of a page",
+      "input": "https://loja:segredo@exemplo.com/a",
+      "output": "https://[credentials]@exemplo.com/a"
+    },
+    {
+      "type": "query",
+      "name": "of a URL",
+      "input": "GET https://exemplo.com/busca?nome=Jo%C3%A3o&uf=SP 500",
+      "output": "GET https://exemplo.com/busca?[query] 500"
+    },
+    {
+      "type": "query",
+      "name": "of a path",
+      "input": "/checkout?intent=abc",
+      "output": "/checkout?[query]"
+    },
+    {
+      "type": "query",
+      "name": "with brackets and an apostrophe",
+      "input": "/busca?loja=Bar%20(Centro)&dono=D'Avila falhou",
+      "output": "/busca?[query] falhou"
+    },
+    {
+      "type": "query",
+      "name": "without a value",
+      "input": "/entrar?a1b2c3d4e5f6a7b8c9d0e1f2",
+      "output": "/entrar?[query]"
+    },
+    {
+      "type": "query",
+      "name": "keeps the position in the file",
+      "input": "at f (https://exemplo.com/a.js?dpl=abc:10:2345)",
+      "output": "at f (https://exemplo.com/a.js?[query]:10:2345)"
+    },
+    {
+      "type": "query",
+      "name": "in a fragment",
+      "input": "/volta#access_token=abc&state=x",
+      "output": "/volta#[query]"
+    },
+    {
+      "type": "query",
+      "name": "in the route of a fragment",
+      "input": "/app#/pedidos?cliente=Ana",
+      "output": "/app#/pedidos?[query]"
+    },
+    {
+      "type": "ipv4",
+      "name": "with a port",
+      "input": "connect ECONNREFUSED 192.168.0.15:5432",
+      "output": "connect ECONNREFUSED [ip]:5432"
+    },
+    {
+      "type": "ipv4",
+      "name": "after a host name",
+      "input": "failed to connect to api.exemplo.com/203.0.113.9 (port 443)",
+      "output": "failed to connect to api.exemplo.com/[ip] (port 443)"
+    },
+    {
+      "type": "ipv4",
+      "name": "at the end of a sentence",
+      "input": "de 203.0.113.9.",
+      "output": "de [ip]."
+    },
+    {
+      "type": "ipv6",
+      "name": "in brackets, with a port",
+      "input": "http://[2001:db8::1]:443",
+      "output": "http://[[ip]]:443"
+    },
+    {
+      "type": "ipv6",
+      "name": "whole",
+      "input": "2001:0db8:0000:0000:0000:ff00:0042:8329",
+      "output": "[ip]"
+    },
+    {
+      "type": "ipv6",
+      "name": "before a colon",
+      "input": "connect fe80::1ff:fe23:4567:890a: refused",
+      "output": "connect [ip]: refused"
+    },
+    {
+      "type": "ipv6",
+      "name": "with an IPv4 inside",
+      "input": "::ffff:203.0.113.9",
+      "output": "::ffff:[ip]"
+    },
+    {
+      "type": "card",
+      "name": "in groups",
+      "input": "cartão 4111 1111 1111 1111 recusado",
+      "output": "cartão [card] recusado"
+    },
+    {
+      "type": "card",
+      "name": "in groups, mistyped",
+      "input": "4111-1111-1111-1112",
+      "output": "[card]"
+    },
+    {
+      "type": "card",
+      "name": "only digits",
+      "input": "4111111111111111",
+      "output": "[card]"
+    },
+    {
+      "type": "card",
+      "name": "of 15 digits",
+      "input": "3782 822463 10005 e 378282246310005",
+      "output": "[card] e [card]"
+    },
+    {
+      "type": "long number",
+      "name": "access key of an invoice",
+      "input": "35261211222333000181650010000012341000012345",
+      "output": "[number]"
+    },
+    {
+      "type": "long number",
+      "name": "access key of an invoice with letters",
+      "input": "35261212ABC34501DE35650010000012341000012345",
+      "output": "[number]"
+    },
+    {
+      "type": "many",
+      "name": "in the same sentence",
+      "input": "Ana ana@exemplo.com, 529.982.247-25, (11) 98765-4321, 203.0.113.9",
+      "output": "Ana [email], [cpf], [phone], [ip]"
+    },
+    {
+      "type": "kept",
+      "name": "correlation id",
+      "input": "correlationId 0b6f2c1e-6a1d-4f7e-9a3b-2c4d5e6f7a8b",
+      "output": "correlationId 0b6f2c1e-6a1d-4f7e-9a3b-2c4d5e6f7a8b"
+    },
+    {
+      "type": "kept",
+      "name": "correlation id with only digits",
+      "input": "12345678-1234-4123-8123-123456789012",
+      "output": "12345678-1234-4123-8123-123456789012"
+    },
+    {
+      "type": "kept",
+      "name": "time in milliseconds",
+      "input": "ts 1798541345123",
+      "output": "ts 1798541345123"
+    },
+    {
+      "type": "kept",
+      "name": "time in seconds",
+      "input": "exp 1798541345",
+      "output": "exp 1798541345"
+    },
+    {
+      "type": "kept",
+      "name": "date and time",
+      "input": "2026-12-29T10:49:05.123Z e 29/12/2026 10:49:05",
+      "output": "2026-12-29T10:49:05.123Z e 29/12/2026 10:49:05"
+    },
+    {
+      "type": "kept",
+      "name": "session id",
+      "input": "sessão K7QW2MZP4XRT6NVB3CYJ5DHF2A",
+      "output": "sessão K7QW2MZP4XRT6NVB3CYJ5DHF2A"
+    },
+    {
+      "type": "kept",
+      "name": "id of a document",
+      "input": "qkcWzQ43LthAIRlVUSQ6 e 9aTZLKa3pV2SZ7er1P43",
+      "output": "qkcWzQ43LthAIRlVUSQ6 e 9aTZLKa3pV2SZ7er1P43"
+    },
+    {
+      "type": "kept",
+      "name": "commit",
+      "input": "0741e6293a7d29ba79b85a68b30cb0b6b2825771",
+      "output": "0741e6293a7d29ba79b85a68b30cb0b6b2825771"
+    },
+    {
+      "type": "kept",
+      "name": "versions",
+      "input": "app 0.1.0 (14), iOS 18.2, Android 15, @neetru/sdk 3.20.0",
+      "output": "app 0.1.0 (14), iOS 18.2, Android 15, @neetru/sdk 3.20.0"
+    },
+    {
+      "type": "kept",
+      "name": "version with the time of the build",
+      "input": "pdv-agiliza-1.0.12-rc.20261228211802.tar.gz",
+      "output": "pdv-agiliza-1.0.12-rc.20261228211802.tar.gz"
+    },
+    {
+      "type": "kept",
+      "name": "version of the browser",
+      "input": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
+      "output": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36"
+    },
+    {
+      "type": "kept",
+      "name": "version of a package in a path",
+      "input": "node_modules/.pnpm/react@19.0.0/node_modules/react/index.js",
+      "output": "node_modules/.pnpm/react@19.0.0/node_modules/react/index.js"
+    },
+    {
+      "type": "kept",
+      "name": "position in the file",
+      "input": "at renderSales (index.android.bundle:1:1234567)",
+      "output": "at renderSales (index.android.bundle:1:1234567)"
+    },
+    {
+      "type": "kept",
+      "name": "stack of Safari",
+      "input": "renderSales@https://exemplo.com/_next/static/chunks/a1b2.js:1:23456",
+      "output": "renderSales@https://exemplo.com/_next/static/chunks/a1b2.js:1:23456"
+    },
+    {
+      "type": "kept",
+      "name": "stack of the old iOS engine",
+      "input": "renderSales@main.jsbundle:12:345",
+      "output": "renderSales@main.jsbundle:12:345"
+    },
+    {
+      "type": "kept",
+      "name": "image with density",
+      "input": "assets/icon@2x.png não encontrado",
+      "output": "assets/icon@2x.png não encontrado"
+    },
+    {
+      "type": "kept",
+      "name": "optional chaining",
+      "input": "undefined is not an object (evaluating 'a?.items[0].name')",
+      "output": "undefined is not an object (evaluating 'a?.items[0].name')"
+    },
+    {
+      "type": "kept",
+      "name": "comparison after optional chaining",
+      "input": "a?.b==null",
+      "output": "a?.b==null"
+    },
+    {
+      "type": "kept",
+      "name": "question",
+      "input": "Tem certeza?Sim",
+      "output": "Tem certeza?Sim"
+    },
+    {
+      "type": "phone",
+      "name": "mobile with a single dot",
+      "input": "ligar 11.987654321 hoje",
+      "output": "ligar [phone] hoje"
+    },
+    {
+      "type": "phone",
+      "name": "landline with a single dot",
+      "input": "ligar 11.34567890 hoje",
+      "output": "ligar [phone] hoje"
+    },
+    {
+      "type": "kept",
+      "name": "measure with 9 decimals that is no phone",
+      "input": "levou 10.987654321 ms",
+      "output": "levou 10.987654321 ms"
+    },
+    {
+      "type": "kept",
+      "name": "measure of two digits with many decimals",
+      "input": "levou 57.9125591680001 ms",
+      "output": "levou 57.9125591680001 ms"
+    },
+    {
+      "type": "kept",
+      "name": "decimals of a measure",
+      "input": "levou 1532.3000000000002 ms",
+      "output": "levou 1532.3000000000002 ms"
+    },
+    {
+      "type": "kept",
+      "name": "money",
+      "input": "R$ 1.234.567,89 de R$ 12.345.678.901,00",
+      "output": "R$ 1.234.567,89 de R$ 12.345.678.901,00"
+    },
+    {
+      "type": "kept",
+      "name": "time of day",
+      "input": "às 10:49:05",
+      "output": "às 10:49:05"
+    },
+    {
+      "type": "kept",
+      "name": "method",
+      "input": "std::bad_alloc em Face::add",
+      "output": "std::bad_alloc em Face::add"
+    },
+    {
+      "type": "kept",
+      "name": "range of years",
+      "input": "safra 2026-2027",
+      "output": "safra 2026-2027"
+    },
+    {
+      "type": "kept",
+      "name": "status and sizes",
+      "input": "HTTP 500 em 3000 ms, 65536 bytes",
+      "output": "HTTP 500 em 3000 ms, 65536 bytes"
+    },
+    {
+      "type": "kept",
+      "name": "pixel id",
+      "input": "pixel 900000000000001",
+      "output": "pixel 900000000000001"
+    },
+    {
+      "type": "kept",
+      "name": "date and time of a build",
+      "input": "20261229 104905 e 20261228-205021",
+      "output": "20261229 104905 e 20261228-205021"
+    },
+    {
+      "type": "kept",
+      "name": "range with a unit",
+      "input": "de 3000-4000ms",
+      "output": "de 3000-4000ms"
+    },
+    {
+      "type": "kept",
+      "name": "time of a build that passes the check of a card",
+      "input": "v0.1.2-rc.20321030102418",
+      "output": "v0.1.2-rc.20321030102418"
+    },
+    {
+      "type": "kept",
+      "name": "measure with many decimals",
+      "input": "53.354804331327",
+      "output": "53.354804331327"
+    },
+    {
+      "type": "kept",
+      "name": "time in milliseconds after 2033",
+      "input": "2038749041818",
+      "output": "2038749041818"
+    },
+    {
+      "type": "kept",
+      "name": "longer than a document",
+      "input": "lote 529.982.247-2599",
+      "output": "lote 529.982.247-2599"
+    },
+    {
+      "type": "kept",
+      "name": "measure with 11 decimals",
+      "input": "0.12345678901 s",
+      "output": "0.12345678901 s"
+    },
+    {
+      "type": "kept",
+      "name": "version with many parts",
+      "input": "versão 1.2.3.4.5",
+      "output": "versão 1.2.3.4.5"
+    },
+    {
+      "type": "kept",
+      "name": "version with four parts",
+      "input": "agente v10.2.3.4",
+      "output": "agente v10.2.3.4"
+    },
+    {
+      "type": "kept",
+      "name": "11 digits inside a hash",
+      "input": "a1b11122233300c2",
+      "output": "a1b11122233300c2"
+    },
+    {
+      "type": "kept",
+      "name": "16 digits that are not a card",
+      "input": "pedido 4111111111111112",
+      "output": "pedido 4111111111111112"
+    },
+    {
+      "type": "kept",
+      "name": "time in milliseconds that passes the check of a card",
+      "input": "ts 1798541345128",
+      "output": "ts 1798541345128"
+    },
+    {
+      "type": "key",
+      "name": "of the API of a product",
+      "input": "chave npk_EXEMPLO01_segredo-de-exemplo-0001 recusada",
+      "output": "chave npk_[redacted] recusada"
+    },
+    {
+      "type": "bearer",
+      "name": "basic login",
+      "input": "Authorization: Basic YW5hOnMzbmg=",
+      "output": "Authorization: Basic [redacted]"
+    },
+    {
+      "type": "login in a URL",
+      "name": "of a mail server",
+      "input": "smtp://loja:segredo@smtp.exemplo.com:587",
+      "output": "smtp://[credentials]@smtp.exemplo.com:587"
+    },
+    {
+      "type": "cpf",
+      "name": "with a special dash and a special space",
+      "input": "529.982.247\u201125 e\u00a0529\u202f982\u202f247\u202f25",
+      "output": "[cpf] e\u00a0[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with hyphens only",
+      "input": "529-982-247-25",
+      "output": "[cpf]"
+    },
+    {
+      "type": "cpf",
+      "name": "with spaces around the hyphen",
+      "input": "529.982.247 - 25",
+      "output": "[cpf]"
+    },
+    {
+      "type": "cnpj",
+      "name": "with letters and a special dash",
+      "input": "12.ABC.345/01DE\u201335",
+      "output": "[cnpj]"
+    },
+    {
+      "type": "phone",
+      "name": "with a special dash and a special space",
+      "input": "+55\u00a011\u00a098765\u20114321 ou (11)\u00a098765\u20134321",
+      "output": "[phone] ou [phone]"
+    },
+    {
+      "type": "phone",
+      "name": "with spaces around the hyphens",
+      "input": "11 - 98765 - 4321",
+      "output": "[phone]"
+    },
+    {
+      "type": "ipv6",
+      "name": "glued to a document",
+      "input": "2001:db8::1:529.982.247-25",
+      "output": "[ip]:[cpf]"
+    },
+    {
+      "type": "kept",
+      "name": "the word basic",
+      "input": "Visual Basic runtime, basic authentication",
+      "output": "Visual Basic runtime, basic authentication"
+    },
+    {
+      "type": "kept",
+      "name": "special characters of a sentence",
+      "input": "levou\u00a05\u00a0s \u2014 tudo certo \u2013 fim",
+      "output": "levou\u00a05\u00a0s \u2014 tudo certo \u2013 fim"
+    },
+    {
+      "type": "login in a URL",
+      "name": "with an e-mail as the user of a mail server",
+      "input": "smtps://ana@exemplo.com:segredo@smtp.exemplo.com:465",
+      "output": "smtps://[credentials]@smtp.exemplo.com:465"
+    },
+    {
+      "type": "login in a URL",
+      "name": "with an e-mail as the user of a page",
+      "input": "https://ana@exemplo.com:segredo@api.exemplo.com/v1",
+      "output": "https://[credentials]@api.exemplo.com/v1"
+    },
+    {
+      "type": "login in a URL",
+      "name": "with every symbol in the password",
+      "input": "ftp://loja:se/gr?e#d@o$1!@ftp.exemplo.com/fotos",
+      "output": "ftp://[credentials]@ftp.exemplo.com/fotos"
+    },
+    {
+      "type": "bearer",
+      "name": "basic login in base64 for URLs",
+      "input": "Authorization: Basic YW5hOn_-M3NuaA==",
+      "output": "Authorization: Basic [redacted]"
+    },
+    {
+      "type": "many",
+      "name": "numbers of people chained by a letter",
+      "input": "529.982.247-25a529.982.247-25b529.982.247-25c529.982.247-25d529.982.247-25e529.982.247-25",
+      "output": "[cpf]a[cpf]b[cpf]c[cpf]d[cpf]e[cpf]"
+    },
+    {
+      "type": "kept",
+      "name": "a page with an at sign in the path",
+      "input": "https://exemplo.com/@loja/pacote@latest",
+      "output": "https://exemplo.com/@loja/pacote@latest"
+    },
+    {
+      "type": "kept",
+      "name": "basic and a word with a dash",
+      "input": "basic read-only access",
+      "output": "basic read-only access"
+    }
+  ]
+}
